@@ -1,0 +1,160 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  /* Soothing, anti-glare light background + deep cyber-slate dark background */
+  @apply bg-[#f1f5f9] dark:bg-[#060913] text-slate-800 dark:text-slate-100 transition-colors duration-300;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  letter-spacing: -0.01em;
+}
+
+/* Custom Sleek Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  @apply bg-slate-300 dark:bg-slate-700 rounded-full hover:bg-indigo-400 dark:hover:bg-indigo-500 transition-colors;
+}
+
+/* ─── Dynamic Digital Keyframes ─── */
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-10px) rotate(0.5deg); }
+}
+
+@keyframes floatDelayed {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-8px) rotate(-0.5deg); }
+}
+
+@keyframes gradientShift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes pulseGlow {
+  0%, 100% { opacity: 0.45; transform: scale(1); }
+  50% { opacity: 0.85; transform: scale(1.06); }
+}
+
+@keyframes shimmerSweep {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+@keyframes marqueeScroll {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 28s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+.animate-float {
+  animation: floatSlow 5.5s ease-in-out infinite;
+}
+
+.animate-float-delayed {
+  animation: floatDelayed 6.5s ease-in-out infinite;
+  animation-delay: 1.2s;
+}
+
+.animate-gradient {
+  background-size: 200% 200%;
+  animation: gradientShift 6s ease infinite;
+}
+
+.animate-pulse-glow {
+  animation: pulseGlow 5s ease-in-out infinite;
+}
+
+/* Futuristic Digital Grid Background */
+.bg-digital-grid {
+  background-image: 
+    linear-gradient(to right, rgba(99, 102, 241, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(99, 102, 241, 0.06) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+.dark .bg-digital-grid {
+  background-image: 
+    linear-gradient(to right, rgba(129, 140, 248, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(129, 140, 248, 0.08) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+@layer components {
+  /* Sidebar Links with glowing active pill indicator */
+  .sidebar-link {
+    @apply relative flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-indigo-50/80 dark:hover:bg-slate-800/80 hover:text-indigo-600 dark:hover:text-indigo-400 transition-all duration-200;
+  }
+  .sidebar-link.active {
+    @apply bg-gradient-to-r from-indigo-600/10 via-violet-600/10 to-transparent dark:from-indigo-500/20 dark:via-violet-500/10 dark:to-transparent text-indigo-700 dark:text-indigo-300 font-bold shadow-sm border border-indigo-200/80 dark:border-indigo-700/50;
+  }
+  .sidebar-link.active::before {
+    content: '';
+    @apply absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 rounded-r-full bg-gradient-to-b from-indigo-500 to-violet-500 shadow-sm shadow-indigo-500/50;
+  }
+
+  /* Dynamic Gradient Buttons */
+  .btn-primary {
+    @apply relative overflow-hidden inline-flex items-center justify-center gap-2 bg-gradient-to-r from-indigo-600 via-violet-600 to-indigo-600 bg-[length:200%_auto] hover:bg-right text-white px-4 py-2 rounded-xl font-semibold shadow-md shadow-indigo-600/25 hover:shadow-lg hover:shadow-indigo-600/35 active:scale-[0.98] transition-all duration-300 disabled:opacity-50 text-sm;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 bg-white/90 hover:bg-slate-100 dark:bg-slate-800/90 dark:hover:bg-slate-700 border border-slate-200/90 dark:border-slate-700/90 text-slate-700 dark:text-slate-200 px-4 py-2 rounded-xl font-medium shadow-sm active:scale-[0.98] transition-all duration-200 text-sm backdrop-blur-sm;
+  }
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-2 bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 text-white px-4 py-2 rounded-xl font-medium shadow-md shadow-rose-600/20 active:scale-[0.98] transition-all duration-200 text-sm;
+  }
+  .btn-success {
+    @apply inline-flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white px-4 py-2 rounded-xl font-medium shadow-md shadow-emerald-600/20 active:scale-[0.98] transition-all duration-200 text-sm;
+  }
+
+  /* Premium Glassmorphic Elevated Cards */
+  .card {
+    @apply bg-white/95 dark:bg-slate-900/90 backdrop-blur-md rounded-2xl shadow-sm border border-slate-200/90 dark:border-slate-800/90 p-6 transition-all duration-300;
+  }
+  .card-hover {
+    @apply hover:-translate-y-1 hover:shadow-xl hover:shadow-indigo-500/10 dark:hover:shadow-indigo-500/20 hover:border-indigo-300/70 dark:hover:border-indigo-700/70;
+  }
+
+  /* Form Inputs with soft subtle tint */
+  .input {
+    @apply w-full px-3.5 py-2.5 bg-slate-50/90 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700/90 rounded-xl text-slate-800 dark:text-slate-100 placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500 focus:bg-white dark:focus:bg-slate-800 transition-all duration-200;
+  }
+  .label {
+    @apply block text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-1.5;
+  }
+
+  /* Modern Badges */
+  .badge-green {
+    @apply inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-300/70 dark:border-emerald-800 shadow-sm;
+  }
+  .badge-red {
+    @apply inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-300/70 dark:border-rose-800 shadow-sm;
+  }
+  .badge-yellow {
+    @apply inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-300/70 dark:border-amber-800 shadow-sm;
+  }
+  .badge-blue {
+    @apply inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-300/70 dark:border-indigo-800 shadow-sm;
+  }
+
+  /* Glass Panel Utility */
+  .glass-card {
+    @apply bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border border-slate-200/90 dark:border-slate-800/90 shadow-sm rounded-2xl;
+  }
+}
