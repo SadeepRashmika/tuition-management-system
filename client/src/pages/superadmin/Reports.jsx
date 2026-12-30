@@ -1,14 +1,14 @@
 import { useState, useEffect } from 'react';
 import api from '../../api/axios';
 import { StatCard, LoadingSpinner, PageHeader } from '../../components/UI';
-import { 
-  DollarSign, 
-  Calendar, 
-  BarChart3, 
-  TrendingUp, 
-  Users, 
-  Award, 
-  CheckCircle2, 
+import {
+  DollarSign,
+  Calendar,
+  BarChart3,
+  TrendingUp,
+  Users,
+  Award,
+  CheckCircle2,
   Download
 } from 'lucide-react';
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
@@ -54,7 +54,7 @@ export default function SAReports() {
         icon={BarChart3}
         badge="Realtime Ledger"
         actions={
-          <button 
+          <button
             onClick={handleExport}
             className="btn-secondary text-xs flex items-center gap-2 py-2 px-3.5"
           >
@@ -65,25 +65,25 @@ export default function SAReports() {
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <StatCard 
-          title="Today's Collection" 
-          value={`Rs. ${Number(data?.daily || 0).toLocaleString()}`} 
-          icon={DollarSign} 
-          color="green" 
+        <StatCard
+          title="Today's Collection"
+          value={`Rs. ${Number(data?.daily || 0).toLocaleString()}`}
+          icon={DollarSign}
+          color="green"
           subtitle="Processed today"
         />
-        <StatCard 
-          title="Current Month" 
-          value={`Rs. ${Number(data?.monthly || 0).toLocaleString()}`} 
-          icon={TrendingUp} 
-          color="blue" 
+        <StatCard
+          title="Current Month"
+          value={`Rs. ${Number(data?.monthly || 0).toLocaleString()}`}
+          icon={TrendingUp}
+          color="blue"
           subtitle="Gross monthly revenue"
         />
-        <StatCard 
-          title="Annual Gross" 
-          value={`Rs. ${Number(data?.annual || 0).toLocaleString()}`} 
-          icon={Award} 
-          color="purple" 
+        <StatCard
+          title="Annual Gross"
+          value={`Rs. ${Number(data?.annual || 0).toLocaleString()}`}
+          icon={Award}
+          color="purple"
           subtitle="Cumulative yearly turnover"
         />
       </div>
@@ -99,28 +99,28 @@ export default function SAReports() {
             Current Year
           </span>
         </div>
-        
+
         <div className="h-72">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={chartData}>
               <CartesianGrid strokeDasharray="3 3" opacity={0.15} />
               <XAxis dataKey="name" tick={{ fontSize: 12, fill: '#888' }} />
               <YAxis tick={{ fontSize: 12, fill: '#888' }} />
-              <Tooltip 
-                contentStyle={{ 
-                  backgroundColor: '#0f172a', 
-                  borderColor: '#334155', 
+              <Tooltip
+                contentStyle={{
+                  backgroundColor: '#0f172a',
+                  borderColor: '#334155',
                   borderRadius: '12px',
                   color: '#fff',
                   fontSize: '12px',
                   fontWeight: 'bold'
                 }}
-                formatter={(value) => [`Rs. ${Number(value).toLocaleString()}`, 'Income']} 
+                formatter={(value) => [`Rs. ${Number(value).toLocaleString()}`, 'Income']}
               />
-              <Bar 
-                dataKey="amount" 
-                fill="#6366f1" 
-                radius={[6, 6, 0, 0]} 
+              <Bar
+                dataKey="amount"
+                fill="#6366f1"
+                radius={[6, 6, 0, 0]}
               />
             </BarChart>
           </ResponsiveContainer>
