@@ -1,13 +1,14 @@
 import { useState, useEffect } from 'react';
 import api from '../../api/axios';
-import { Download, FileText, BookOpen, CheckCircle, Lock, Eye, Sparkles, FolderDown } from 'lucide-react';
+import { Download, FileText, CheckCircle, Eye, Sparkles, FolderDown, Search } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { Modal, PageHeader, LoadingSpinner } from '../../components/UI';
+import { Modal, LoadingSpinner } from '../../components/UI';
 
 export default function StudentMaterials() {
   const [allClasses, setAllClasses] = useState([]);
   const [myEnrollments, setMyEnrollments] = useState([]);
   const [selectedClass, setSelectedClass] = useState('all');
+  const [search, setSearch] = useState('');
   const [materials, setMaterials] = useState([]);
   const [previewItem, setPreviewItem] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -25,12 +26,9 @@ export default function StudentMaterials() {
   const fetchMaterials = async () => {
     setLoading(true);
     try {
-      let res;
-      if (selectedClass === 'all') {
-        res = await api.get('/materials');
-      } else {
-        res = await api.get(`/materials/class/${selectedClass}`);
-      }
+      const res = selectedClass === 'all'
+        ? await api.get('/materials')
+        : await api.get(`/materials/class/${selectedClass}`);
       setMaterials(res.data.data || []);
     } catch (err) {
       toast.error('Failed to load notes');
@@ -47,108 +45,162 @@ export default function StudentMaterials() {
     .filter(e => e.status === 'approved')
     .map(e => String(e.class_id));
 
+  const filteredMaterials = search.trim()
+    ? materials.filter(m =>
+        (m.title || '').toLowerCase().includes(search.toLowerCase()) ||
+        (m.description || '').toLowerCase().includes(search.toLowerCase()) ||
+        (m.class_name || '').toLowerCase().includes(search.toLowerCase())
+      )
+    : materials;
+
+  const handleDownload = (m) => {
+    if (m.file_url) {
+      window.open(m.file_url, '_blank', 'noopener,noreferrer');
+    } else {
+      toast.success(`Preparing ${m.file_name || 'handout.pdf'}...`);
+    }
+  };
+
   return (
     <div className="space-y-6">
-      {/* Page Header */}
-      <PageHeader
-        title="Lecture Notes & Handouts"
-        subtitle="Download official lesson materials, theory summaries, and exam problem worksheets."
-        icon={FolderDown}
-        badge={`${materials.length} Documents Available`}
-        actions={
-          <div className="flex items-center gap-2">
-            <select 
-              value={selectedClass} 
-              onChange={(e) => setSelectedClass(e.target.value)} 
-              className="input text-xs py-2 w-full sm:w-64 font-medium rounded-xl"
-            >
-              <option value="all">All Tuition Classes (Overview)</option>
-              {allClasses.map(c => {
-                const isEnrolled = enrolledClassIds.includes(String(c.id));
-                return (
-                  <option key={c.id} value={c.id}>
-                    {isEnrolled ? '✅ Enrolled: ' : '👁️ Preview: '} {c.class_name}
-                  </option>
-                );
-              })}
-            </select>
+      {/* Header + Search + Class Pills */}
+      <div className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5">
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-violet-600 to-indigo-600 text-white flex items-center justify-center shadow-lg shadow-violet-600/25 shrink-0">
+              <FolderDown className="w-6 h-6" />
+            </div>
+            <div>
+              <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+                Study Notes &amp; Handouts
+              </h1>
+              <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+                Download lesson PDFs, theory packs, and revision sheets uploaded by your teachers
+              </p>
+            </div>
           </div>
-        }
-      />
+
+          <span className="px-3 py-1.5 rounded-xl bg-violet-50 dark:bg-violet-950/60 text-violet-700 dark:text-violet-300 border border-violet-200/70 dark:border-violet-800 text-xs font-bold self-start sm:self-auto">
+            {filteredMaterials.length} Files
+          </span>
+        </div>
+
+        <div className="flex flex-col md:flex-row gap-3 md:items-center justify-between">
+          <div className="relative max-w-sm w-full">
+            <Search className="w-4 h-4 absolute left-3.5 top-3 text-slate-400" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search handouts by topic or class..."
+              className="input pl-10 text-xs py-2.5 rounded-2xl"
+            />
+          </div>
+
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+            <button
+              type="button"
+              onClick={() => setSelectedClass('all')}
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition ${
+                selectedClass === 'all'
+                  ? 'bg-indigo-600 text-white shadow-sm'
+                  : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+              }`}
+            >
+              All Classes
+            </button>
+            {allClasses.map(c => (
+              <button
+                key={c.id}
+                type="button"
+                onClick={() => setSelectedClass(c.id)}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition ${
+                  String(selectedClass) === String(c.id)
+                    ? 'bg-indigo-600 text-white shadow-sm'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                }`}
+              >
+                {c.class_name}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
 
       {/* Materials Grid */}
       {loading ? (
-        <LoadingSpinner text="Fetching lecture notes and PDF downloads..." />
+        <LoadingSpinner text="Loading lecture notes..." />
+      ) : filteredMaterials.length === 0 ? (
+        <div className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-14 text-center">
+          <FileText className="w-12 h-12 mx-auto mb-2.5 text-indigo-400/50" />
+          <p className="text-sm font-bold text-slate-800 dark:text-white">No study handouts found</p>
+          <p className="text-xs text-slate-400 mt-1">Select another class or check back after your next lecture.</p>
+        </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {materials.length === 0 ? (
-            <div className="card text-center py-14 text-slate-400 col-span-full">
-              <FileText className="w-12 h-12 mx-auto mb-2.5 opacity-30 text-indigo-400" />
-              <p className="text-sm font-bold text-slate-800 dark:text-slate-200">No notes found under this selection.</p>
-              <p className="text-xs text-slate-400 mt-1">Select another class or check back after the next scheduled lecture.</p>
-            </div>
-          ) : (
-            materials.map(m => {
-              const isEnrolled = enrolledClassIds.includes(String(m.class_id));
-              return (
-                <div 
-                  key={m.id} 
-                  className="card card-hover flex flex-col justify-between border border-slate-200/90 dark:border-slate-800 relative overflow-hidden group"
-                >
-                  <div className="h-1.5 w-full bg-gradient-to-r from-indigo-500 to-violet-500 absolute top-0 left-0" />
-                  
-                  <div className="pt-2">
-                    <div className="flex items-center justify-between mb-2.5">
-                      <span className="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 px-2.5 py-0.5 rounded-lg border border-indigo-200/60 dark:border-indigo-900/50">
+          {filteredMaterials.map(m => {
+            const isEnrolled = enrolledClassIds.includes(String(m.class_id));
+            return (
+              <div
+                key={m.id}
+                className="group rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 hover:border-indigo-300 dark:hover:border-indigo-700 hover:shadow-xl transition-all overflow-hidden flex flex-col justify-between"
+              >
+                <div>
+                  <div className="h-1.5 w-full bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500" />
+                  <div className="p-5">
+                    <div className="flex items-center justify-between gap-2 mb-3">
+                      <span className="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 px-2.5 py-0.5 rounded-lg truncate">
                         {m.class_name || 'Tuition Class'}
                       </span>
                       {isEnrolled ? (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800">
-                          <CheckCircle className="w-3 h-3 text-emerald-500" /> Enrolled
+                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50 px-2 py-0.5 rounded-full shrink-0">
+                          <CheckCircle className="w-3 h-3" /> Enrolled
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 px-2 py-0.5 rounded-full border border-amber-200 dark:border-amber-800">
-                          <Sparkles className="w-3 h-3 text-amber-500" /> Syllabus
+                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/50 px-2 py-0.5 rounded-full shrink-0">
+                          <Sparkles className="w-3 h-3" /> Syllabus
                         </span>
                       )}
                     </div>
 
-                    <h4 className="font-bold text-slate-900 dark:text-white text-base mt-1 line-clamp-1 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+                    <h4 className="font-black text-slate-900 dark:text-white text-base line-clamp-1 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
                       {m.title}
                     </h4>
                     <p className="text-xs text-slate-500 dark:text-slate-400 mt-2 line-clamp-2 leading-relaxed">
-                      {m.description || 'Full theory syllabus, worked examples, and tutorial exercises.'}
+                      {m.description || 'Theory notes, worked examples, and tutorial problems.'}
                     </p>
-                    <p className="text-[11px] text-slate-400 mt-2.5 font-medium flex items-center gap-1">
-                      <span>Instructor:</span> <strong className="text-slate-700 dark:text-slate-300">{m.teacher_name || 'Tuition Lecturer'}</strong>
+                    <p className="text-[11px] text-slate-400 mt-3 font-medium">
+                      Instructor: <strong className="text-slate-700 dark:text-slate-200">{m.teacher_name || 'Lecturer'}</strong>
                     </p>
-                  </div>
-
-                  <div className="mt-5 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center gap-2">
-                    <button 
-                      onClick={() => setPreviewItem(m)} 
-                      className="btn-secondary flex-1 text-xs py-2 flex items-center justify-center gap-1"
-                    >
-                      <Eye className="w-3.5 h-3.5" /> Details
-                    </button>
-                    <button 
-                      onClick={() => toast.success(`Downloading ${m.file_name || 'handout.pdf'}...`)} 
-                      className="btn-primary flex-1 text-xs py-2 flex items-center justify-center gap-1"
-                    >
-                      <Download className="w-3.5 h-3.5" /> Download
-                    </button>
                   </div>
                 </div>
-              );
-            })
-          )}
+
+                <div className="px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setPreviewItem(m)}
+                    className="btn-secondary flex-1 text-xs py-2 rounded-2xl"
+                  >
+                    <Eye className="w-3.5 h-3.5" /> Details
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDownload(m)}
+                    className="btn-primary flex-1 text-xs py-2 rounded-2xl"
+                  >
+                    <Download className="w-3.5 h-3.5" /> Download
+                  </button>
+                </div>
+              </div>
+            );
+          })}
         </div>
       )}
 
       {/* Material Preview Modal */}
-      <Modal 
-        isOpen={!!previewItem} 
-        onClose={() => setPreviewItem(null)} 
+      <Modal
+        isOpen={!!previewItem}
+        onClose={() => setPreviewItem(null)}
         title="Study Material Handout"
         subtitle={previewItem?.class_name}
         icon={FileText}
@@ -165,27 +217,26 @@ export default function StudentMaterials() {
             </div>
 
             <div>
-              <span className="text-xs font-bold uppercase text-slate-400 block mb-1">Topics & Syllabus Covered</span>
+              <span className="text-xs font-bold uppercase text-slate-400 block mb-1">Topics Covered</span>
               <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed bg-slate-50 dark:bg-slate-950/60 p-3.5 rounded-xl border border-slate-200/80 dark:border-slate-800">
-                {previewItem.description || 'Comprehensive study pack designed for examination revision and theory mastery.'}
+                {previewItem.description || 'Comprehensive study pack designed for revision and theory mastery.'}
               </p>
             </div>
 
             <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <FileText className="w-5 h-5 text-indigo-600" />
-                <span className="text-xs font-bold text-slate-800 dark:text-white">{previewItem.file_name || 'lecture_handout.pdf'}</span>
+              <div className="flex items-center gap-2.5 min-w-0">
+                <FileText className="w-5 h-5 text-indigo-600 shrink-0" />
+                <span className="text-xs font-bold text-slate-800 dark:text-white truncate">
+                  {previewItem.file_name || 'lecture_handout.pdf'}
+                </span>
               </div>
-              <button 
-                onClick={() => toast.success(`Downloading ${previewItem.file_name || 'handout.pdf'}...`)} 
-                className="btn-primary text-xs py-1.5 px-3 flex items-center gap-1"
+              <button
+                type="button"
+                onClick={() => handleDownload(previewItem)}
+                className="btn-primary text-xs py-1.5 px-3 shrink-0"
               >
-                <Download className="w-3.5 h-3.5" /> Download PDF
+                <Download className="w-3.5 h-3.5" /> Open
               </button>
-            </div>
-
-            <div className="flex justify-end pt-2 border-t border-slate-100 dark:border-slate-800">
-              <button onClick={() => setPreviewItem(null)} className="btn-secondary text-xs">Close</button>
             </div>
           </div>
         )}
