@@ -120,7 +120,7 @@ export default function StudentClasses() {
                       {c.class_no}
                     </span>
                     <span className="text-xs bg-slate-100/90 dark:bg-slate-800/90 text-slate-900 dark:text-white px-2.5 py-1 rounded-xl font-black border border-slate-200 dark:border-slate-700 shadow-sm">
-                      Rs. {Number(c.fee).toLocaleString()} <span className="text-[10px] text-slate-400 font-normal">/mo</span>
+                      Rs. {Number(c.fee).toLocaleString()} <span className="text-[10px] text-slate-400 font-normal">{c.fee_type === 'per_class' ? 'per Day' : '/mo'}</span>
                     </span>
                   </div>
 
@@ -182,7 +182,11 @@ export default function StudentClasses() {
               </p>
             </div>
           ) : (
-            myEnrollments.map(e => (
+            myEnrollments.map(e => {
+              const matchedCls = allClasses.find(c => String(c.id) === String(e.class_id));
+              const resolvedFee = matchedCls?.fee ?? e.fee ?? 0;
+              const resolvedFeeType = matchedCls?.fee_type || e.fee_type || 'monthly';
+              return (
               <div key={e.id} className="card relative overflow-hidden border border-slate-200 dark:border-slate-800 space-y-3.5">
                 <div className="h-1 w-full bg-gradient-to-r from-emerald-500 to-teal-500 absolute top-0 left-0" />
                 <div className="flex justify-between items-start pt-1">
@@ -201,7 +205,7 @@ export default function StudentClasses() {
                     <span>{e.schedule_days} {e.schedule_time}</span>
                   </p>
                   <p className="flex items-center gap-1.5 text-slate-600 dark:text-slate-400">
-                    <span>Fee Tier: <b>Rs. {Number(e.fee || 3500).toLocaleString()}/month</b></span>
+                    <span>Fee Tier: <b>Rs. {Number(resolvedFee).toLocaleString()} {resolvedFeeType === 'per_class' ? 'per Day' : '/ month'}</b></span>
                   </p>
                   {e.status === 'pending' && (
                     <div className="p-2 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-amber-700 dark:text-amber-300 text-[11px] font-bold">
@@ -210,7 +214,8 @@ export default function StudentClasses() {
                   )}
                 </div>
               </div>
-            ))
+              );
+            })
           )}
         </div>
       )}

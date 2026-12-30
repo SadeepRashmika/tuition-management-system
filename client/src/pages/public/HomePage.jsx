@@ -720,7 +720,7 @@ export default function HomePage() {
                             <span className="text-xl font-black bg-gradient-to-r from-slate-900 to-slate-700 dark:from-white dark:to-slate-300 bg-clip-text text-transparent">
                               Rs. {Number(c.fee || 0).toLocaleString()}
                             </span>
-                            <span className="text-[10px] text-slate-400 ml-1 font-semibold">/ {c.fee_type === 'per_class' ? 'Class' : 'Month'}</span>
+                            <span className="text-[10px] text-slate-400 ml-1 font-semibold">{c.fee_type === 'per_class' ? 'per Day' : '/ Month'}</span>
                           </div>
                           <div className="text-right text-[11px] text-slate-500 font-medium">
                             {c.schedule_days && <span className="flex items-center gap-1 justify-end"><Calendar className="w-3 h-3 text-indigo-500" /> {c.schedule_days}</span>}

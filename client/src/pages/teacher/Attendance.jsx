@@ -74,6 +74,8 @@ export default function TeacherAttendance() {
   }, [isCardMarker]);
 
   const currentClassObj = classes.find(c => String(c.id) === String(selectedClass));
+  const isPerClass = currentClassObj?.fee_type === 'per_class';
+  const canCollectPayment = !isCardMarker || isPerClass;
 
   const loadData = useCallback(async () => {
     if (!selectedClass) return;
@@ -105,14 +107,14 @@ export default function TeacherAttendance() {
       const now = new Date();
       const currentMonth = now.toLocaleString('en-US', { month: 'long' }).toLowerCase();
       const currentYear = now.getFullYear();
+      const classIsPerClass = currentClassObj?.fee_type === 'per_class';
       const pMap = {};
       (paymentsRes.data.data || []).forEach(p => {
-        if (
-          String(p.class_id) === String(selectedClass) &&
-          String(p.month || '').toLowerCase() === currentMonth &&
-          Number(p.year) === currentYear &&
-          p.status === 'paid'
-        ) {
+        if (String(p.class_id) !== String(selectedClass) || p.status !== 'paid') return;
+        const matched = classIsPerClass
+          ? (p.attendance_date === date || p.payment_date === date)
+          : (String(p.month || '').toLowerCase() === currentMonth && Number(p.year) === currentYear);
+        if (matched) {
           pMap[String(p.student_id)] = true;
           if (p.reg_no) pMap[String(p.reg_no).toUpperCase()] = true;
         }
@@ -123,7 +125,7 @@ export default function TeacherAttendance() {
     } finally {
       setLoading(false);
     }
-  }, [selectedClass, date]);
+  }, [selectedClass, date, currentClassObj?.fee_type]);
 
   useEffect(() => {
     loadData();
@@ -266,6 +268,7 @@ export default function TeacherAttendance() {
           studentId: sid,
           studentName: data.student?.full_name || 'Student',
           regNo: data.student?.reg_no || '',
+          feeType: data.feeType || (isPerClass ? 'per_class' : 'monthly'),
           paymentPaidThisMonth: data.paymentPaidThisMonth,
           monthName: data.monthName,
           scannedAt
@@ -298,7 +301,12 @@ export default function TeacherAttendance() {
   }, [selectedClass, date, soundEnabled, user, currentClassObj]);
 
   const openFeeModal = (studentLike) => {
+    if (!canCollectPayment) {
+      toast.error('Card Markers can only mark daily payments for Per Class (per Day) batches.');
+      return;
+    }
     const sid = studentLike.student_id ?? studentLike.id;
+    const selectedDateObj = new Date(date);
     setFeeModalStudent({
       id: studentLike.id ?? sid,
       student_id: sid,
@@ -307,16 +315,20 @@ export default function TeacherAttendance() {
     });
     setFeeForm({
       amount: currentClassObj?.fee || '',
-      month: new Date().toLocaleString('en-US', { month: 'long' }),
-      year: new Date().getFullYear(),
+      month: !Number.isNaN(selectedDateObj.getTime())
+        ? selectedDateObj.toLocaleString('en-US', { month: 'long' })
+        : new Date().toLocaleString('en-US', { month: 'long' }),
+      year: !Number.isNaN(selectedDateObj.getTime())
+        ? selectedDateObj.getFullYear()
+        : new Date().getFullYear(),
       paymentMethod: 'cash',
-      notes: ''
+      notes: isPerClass ? `Daily class fee (${date})` : ''
     });
   };
 
   const handleCollectFee = async (e) => {
     e.preventDefault();
-    if (!feeModalStudent || !selectedClass) return;
+    if (!feeModalStudent || !selectedClass || !canCollectPayment) return;
     setCollectingFee(true);
     try {
       const res = await api.post('/payments', {
@@ -325,6 +337,7 @@ export default function TeacherAttendance() {
         studentName: feeModalStudent.full_name,
         classId: selectedClass,
         className: currentClassObj?.class_name || '',
+        feeType: currentClassObj?.fee_type || 'monthly',
         amount: Number(feeForm.amount || currentClassObj?.fee || 0),
         month: feeForm.month,
         year: Number(feeForm.year),
@@ -508,9 +521,9 @@ export default function TeacherAttendance() {
                   {lastScanResult.paymentPaidThisMonth ? (
                     <span className="px-3 py-1.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-200 border border-emerald-300/70 dark:border-emerald-700">
                       <CreditCard className="w-3.5 h-3.5" />
-                      {lastScanResult.monthName} Fee Paid
+                      {isPerClass ? `Daily Fee Paid (${date})` : `${lastScanResult.monthName} Fee Paid`}
                     </span>
-                  ) : (
+                  ) : canCollectPayment ? (
                     <button
                       type="button"
                       onClick={() => openFeeModal({
@@ -522,8 +535,13 @@ export default function TeacherAttendance() {
                       className="px-3 py-1.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 bg-amber-500 hover:bg-amber-600 text-white shadow-sm"
                     >
                       <CreditCard className="w-3.5 h-3.5" />
-                      Collect {lastScanResult.monthName} Fee
+                      {isPerClass ? `Mark Daily Fee (Rs. ${Number(currentClassObj?.fee || 0).toLocaleString()} per Day)` : `Collect ${lastScanResult.monthName} Fee`}
                     </button>
+                  ) : (
+                    <span className="px-3 py-1.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 bg-amber-100 dark:bg-amber-900/60 text-amber-800 dark:text-amber-200 border border-amber-300/70 dark:border-amber-700">
+                      <CreditCard className="w-3.5 h-3.5" />
+                      {lastScanResult.monthName} Fee Unpaid (Admin Desk)
+                    </span>
                   )}
                 </div>
               )}
@@ -632,7 +650,9 @@ export default function TeacherAttendance() {
                             : 'bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800'
                         }`}>
                           <CreditCard className="w-3 h-3" />
-                          {isPaid ? `${currentMonthLabel} Paid` : `${currentMonthLabel} Unpaid`}
+                          {isPerClass
+                            ? (isPaid ? `Paid (${date})` : `Daily Unpaid`)
+                            : (isPaid ? `${currentMonthLabel} Paid` : `${currentMonthLabel} Unpaid`)}
                         </span>
                       </div>
                       <p className="font-bold text-xs text-slate-900 dark:text-white mt-1">{s.full_name}</p>
@@ -640,13 +660,13 @@ export default function TeacherAttendance() {
                   </div>
 
                   <div className="flex items-center gap-2 self-end sm:self-auto">
-                    {!isPaid && (
+                    {!isPaid && canCollectPayment && (
                       <button
                         type="button"
                         onClick={() => openFeeModal(s)}
                         className="px-3 py-1.5 text-xs rounded-xl font-bold bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 hover:bg-amber-100 dark:hover:bg-amber-900/50 transition flex items-center gap-1"
                       >
-                        <CreditCard className="w-3.5 h-3.5" /> Pay Fee
+                        <CreditCard className="w-3.5 h-3.5" /> {isPerClass ? 'Mark Daily Fee' : 'Pay Fee'}
                       </button>
                     )}
 
@@ -685,7 +705,7 @@ export default function TeacherAttendance() {
       <Modal
         isOpen={!!feeModalStudent}
         onClose={() => setFeeModalStudent(null)}
-        title="Collect Class Fee & Mark Present"
+        title={isPerClass ? 'Mark Daily Class Fee & Present' : 'Collect Class Fee & Mark Present'}
         subtitle={feeModalStudent ? `${feeModalStudent.full_name} (${feeModalStudent.reg_no})` : ''}
         icon={Receipt}
         size="md"
@@ -693,9 +713,16 @@ export default function TeacherAttendance() {
         {feeModalStudent && (
           <form onSubmit={handleCollectFee} className="space-y-4 text-xs">
             <div className="p-3 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200/70 dark:border-indigo-900/50">
-              <p className="font-bold text-slate-900 dark:text-white">{currentClassObj?.class_name}</p>
+              <div className="flex items-center justify-between gap-2">
+                <p className="font-bold text-slate-900 dark:text-white">{currentClassObj?.class_name}</p>
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300">
+                  {isPerClass ? `Per Day • ${date}` : 'Monthly'}
+                </span>
+              </div>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                Collecting fee will automatically mark <b>Present</b> for {date}.
+                {isPerClass
+                  ? `Recording daily payment (per Day) will automatically mark Present for ${date}.`
+                  : `Collecting fee will automatically mark Present for ${date}.`}
               </p>
             </div>
 

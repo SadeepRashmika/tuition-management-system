@@ -599,6 +599,7 @@ export const updateClass = async (classId, payload) => {
     const sync = {};
     if (updates.class_name !== undefined) sync.class_name = updates.class_name;
     if (updates.fee !== undefined) sync.fee = updates.fee;
+    if (updates.fee_type !== undefined) sync.fee_type = updates.fee_type;
     if (updates.schedule_days !== undefined) sync.schedule_days = updates.schedule_days;
     if (updates.schedule_time !== undefined) sync.schedule_time = updates.schedule_time;
     if (Object.keys(sync).length) {
@@ -641,6 +642,7 @@ export const requestEnrollment = async (classId, currentUser) => {
     class_no: classData.class_no || '',
     class_name: classData.class_name || '',
     fee: Number(classData.fee || 0),
+    fee_type: classData.fee_type || 'monthly',
     schedule_days: classData.schedule_days || '',
     schedule_time: classData.schedule_time || '',
     teacher_name: classData.teacher_name || 'Teacher',
@@ -723,6 +725,7 @@ export const directEnrollStudentByTeacher = async ({ classId, studentId, regNo, 
     grade: student.grade || 'General',
     phone: student.phone || '',
     fee: Number(targetClass.fee || 0),
+    fee_type: targetClass.fee_type || 'monthly',
     schedule_days: targetClass.schedule_days || '',
     schedule_time: targetClass.schedule_time || '',
     status: 'approved',
@@ -896,17 +899,28 @@ export const scanQrAttendance = async ({ classId, date, qrText, markedBy }, curr
   };
   await setDoc(docRef, recordData, { merge: true });
 
+  const feeType = classInfo?.fee_type || 'monthly';
+  const isPerClass = feeType === 'per_class';
   const now = new Date();
   const currentMonth = now.toLocaleString('en-US', { month: 'long' });
   const currentYear = now.getFullYear();
   const allPayments = await getPayments();
-  const paymentPaidThisMonth = allPayments.some(
-    p => String(p.class_id) === String(classId) &&
-         (String(p.student_id) === String(student.id) || String(p.reg_no || '').toUpperCase() === String(student.reg_no || '').toUpperCase()) &&
-         String(p.month || '').toLowerCase() === currentMonth.toLowerCase() &&
-         Number(p.year) === currentYear &&
-         p.status === 'paid'
-  );
+
+  const matchesStudentAndClass = (p) =>
+    String(p.class_id) === String(classId) &&
+    (String(p.student_id) === String(student.id) || String(p.reg_no || '').toUpperCase() === String(student.reg_no || '').toUpperCase()) &&
+    p.status === 'paid';
+
+  const paymentPaidThisMonth = isPerClass
+    ? allPayments.some(
+        p => matchesStudentAndClass(p) &&
+             (p.attendance_date === date || p.payment_date === date)
+      )
+    : allPayments.some(
+        p => matchesStudentAndClass(p) &&
+             String(p.month || '').toLowerCase() === currentMonth.toLowerCase() &&
+             Number(p.year) === currentYear
+      );
 
   return {
     success: true,
@@ -916,8 +930,9 @@ export const scanQrAttendance = async ({ classId, date, qrText, markedBy }, curr
     enrollment,
     classInfo,
     attendance: { id: docId, ...recordData },
+    feeType,
     paymentPaidThisMonth,
-    monthName: currentMonth
+    monthName: isPerClass ? date : currentMonth
   };
 };
 
@@ -979,18 +994,34 @@ export const recordPayment = async (data, currentUser = null) => {
     if (cSnap.exists()) cls = { id: cSnap.id, ...cSnap.data() };
   }
 
+  const feeType = cls?.fee_type || data.feeType || 'monthly';
+  if (currentUser?.role === 'card_marker' && feeType !== 'per_class') {
+    throw new Error('Card Markers can only mark daily payments for Per Class (per Day) batches.');
+  }
+
+  const effectiveDate = data.attendanceDate || data.paymentDate || today;
+  const dateObj = new Date(effectiveDate);
+  const derivedMonth = !Number.isNaN(dateObj.getTime())
+    ? dateObj.toLocaleString('en-US', { month: 'long' })
+    : new Date().toLocaleString('en-US', { month: 'long' });
+  const derivedYear = !Number.isNaN(dateObj.getTime())
+    ? dateObj.getFullYear()
+    : new Date().getFullYear();
+
   const paymentDoc = {
     student_id: String(student?.id || data.studentId || ''),
     student_name: student?.full_name || data.studentName || data.student_name || 'Student',
     reg_no: student?.reg_no || data.regNo || data.reg_no || '',
     class_id: String(cls?.id || data.classId || ''),
     class_name: cls?.class_name || data.className || data.class_name || 'Tuition Class',
+    fee_type: feeType,
     amount: Number(data.amount ?? cls?.fee ?? 0),
-    month: data.month || new Date().toLocaleString('en-US', { month: 'long' }),
-    year: Number(data.year || new Date().getFullYear()),
+    month: data.month || derivedMonth,
+    year: Number(data.year || derivedYear),
     payment_method: data.paymentMethod || data.payment_method || 'cash',
     notes: data.notes || '',
-    payment_date: today,
+    attendance_date: effectiveDate,
+    payment_date: effectiveDate,
     status: 'paid',
     receipt_no: receiptNo,
     created_at: serverTimestamp()

@@ -293,7 +293,7 @@ export default function TeacherDashboard() {
                     <span className="font-bold text-slate-900 dark:text-white">
                       Rs. {Number(c.fee || 0).toLocaleString()}
                     </span>
-                    <span className="text-[10px] text-slate-400 ml-1">/ {c.fee_type === 'per_class' ? 'Class' : 'Month'}</span>
+                    <span className="text-[10px] text-slate-400 ml-1">{c.fee_type === 'per_class' ? 'per Day' : '/ Month'}</span>
                   </div>
                   <span className="text-slate-500 dark:text-slate-400 text-[11px] text-right font-medium">
                     {c.schedule_days ? `${c.schedule_days} ` : ''}{c.schedule_time || ''}

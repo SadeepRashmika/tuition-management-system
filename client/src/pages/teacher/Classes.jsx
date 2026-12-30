@@ -159,7 +159,7 @@ export default function TeacherClasses() {
             Rs. {Number(r.fee || 0).toLocaleString()}
           </span>
           <span className="text-[10px] text-slate-400 block uppercase">
-            /{r.fee_type === 'per_class' ? 'per class' : 'monthly'}
+            {r.fee_type === 'per_class' ? 'per Day' : '/ Monthly'}
           </span>
         </div>
       ) 

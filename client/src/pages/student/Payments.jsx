@@ -25,8 +25,25 @@ export default function StudentPayments() {
   const columns = [
     { key: 'receipt_no', label: 'Receipt No' },
     { key: 'class_name', label: 'Class' },
-    { key: 'amount', label: 'Amount', render: (r) => `Rs. ${Number(r.amount).toLocaleString()}` },
-    { key: 'period', label: 'Month', render: (r) => `${r.month} ${r.year}` },
+    {
+      key: 'amount',
+      label: 'Amount',
+      render: (r) => (
+        <span className="font-semibold">
+          Rs. {Number(r.amount).toLocaleString()}{' '}
+          <span className="text-[11px] text-slate-400">
+            {r.fee_type === 'per_class' ? 'per Day' : '/ month'}
+          </span>
+        </span>
+      )
+    },
+    {
+      key: 'period',
+      label: 'Billing Period',
+      render: (r) => r.fee_type === 'per_class'
+        ? `Per Day (${(r.attendance_date || r.payment_date || '').split('T')[0]})`
+        : `${r.month} ${r.year}`
+    },
     { key: 'payment_date', label: 'Date', render: (r) => r.payment_date?.split('T')[0] },
     { key: 'status', label: 'Status', render: (r) => <Badge status={r.status} /> }
   ];

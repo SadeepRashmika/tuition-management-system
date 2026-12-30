@@ -144,7 +144,9 @@ export default function SAClasses() {
           <span className="font-bold text-slate-900 dark:text-slate-100 text-xs">
             Rs. {Number(r.fee || 0).toLocaleString()}
           </span>
-          <span className="text-[10px] text-slate-400 block uppercase">/{r.fee_type || 'month'}</span>
+          <span className="text-[10px] text-slate-400 block uppercase">
+            {r.fee_type === 'per_class' ? 'per Day' : '/ Month'}
+          </span>
         </div>
       )
     },

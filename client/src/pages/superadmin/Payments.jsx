@@ -144,7 +144,9 @@ export default function SAPayments() {
       render: (r) => (
         <span className="text-slate-600 dark:text-slate-400 text-xs font-semibold flex items-center gap-1">
           <Calendar className="w-3 h-3 text-slate-400" />
-          {r.month} {r.year}
+          {r.fee_type === 'per_class'
+            ? `Per Day (${(r.attendance_date || r.payment_date || '').split('T')[0]})`
+            : `${r.month} ${r.year}`}
         </span>
       )
     },
