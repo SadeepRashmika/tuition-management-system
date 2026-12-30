@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import Sidebar from '../components/Sidebar';
 import Header from '../components/Header';
-import { LayoutDashboard, BookOpen, Users, CalendarCheck, FileText, ClipboardList, PenTool, MessageCircle, Megaphone, Calendar, User } from 'lucide-react';
+import { LayoutDashboard, BookOpen, Users, CalendarCheck, FileText, MessageCircle, Megaphone, Calendar, User } from 'lucide-react';
 
 const links = [
   { to: '/teacher', icon: LayoutDashboard, label: 'Dashboard' },
@@ -10,8 +10,6 @@ const links = [
   { to: '/teacher/students', icon: Users, label: 'Students' },
   { to: '/teacher/attendance', icon: CalendarCheck, label: 'Attendance' },
   { to: '/teacher/materials', icon: FileText, label: 'Materials' },
-  { to: '/teacher/assignments', icon: ClipboardList, label: 'Assignments' },
-  { to: '/teacher/exams', icon: PenTool, label: 'Exams' },
   { to: '/teacher/qna', icon: MessageCircle, label: 'Q&A' },
   { to: '/teacher/workplans', icon: Calendar, label: 'Work Plans' },
   { to: '/teacher/announcements', icon: Megaphone, label: 'Announcements' },

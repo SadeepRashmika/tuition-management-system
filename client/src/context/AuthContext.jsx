@@ -2,7 +2,11 @@ import { createContext, useContext, useState, useEffect } from 'react';
 import { onAuthStateChanged } from 'firebase/auth';
 import { doc, getDoc } from 'firebase/firestore';
 import { auth, db } from '../firebase/config';
-import { loginWithFirebase, logoutFromFirebase } from '../services/firebaseService';
+import {
+  loginWithFirebase,
+  logoutFromFirebase,
+  ensureDemoFirebaseAccount
+} from '../services/firebaseService';
 
 const AuthContext = createContext(null);
 
@@ -48,63 +52,69 @@ export function AuthProvider({ children }) {
     };
     mediaQuery.addEventListener('change', handleMediaChange);
 
-    const savedLocalUser = localStorage.getItem('tuitionpro_current_user');
-    if (savedLocalUser) {
-      try {
-        setUser(JSON.parse(savedLocalUser));
-        setLoading(false);
-        return;
-      } catch (e) {}
-    }
-
-    try {
-      const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
-        if (firebaseUser) {
-          try {
-            const userDoc = await getDoc(doc(db, 'users', firebaseUser.uid));
-            if (userDoc.exists()) {
-              setUser({ uid: firebaseUser.uid, ...userDoc.data() });
-            } else {
-              const isSA = firebaseUser.email?.includes('superadmin');
-              const isOwner = firebaseUser.email?.includes('owner');
-              setUser({
-                uid: firebaseUser.uid,
-                email: firebaseUser.email,
-                role: isSA ? 'super_admin' : isOwner ? 'owner' : 'student',
-                full_name: firebaseUser.displayName || firebaseUser.email?.split('@')[0]
-              });
-            }
-          } catch (err) {
-            setUser({ uid: firebaseUser.uid, email: firebaseUser.email, role: 'student' });
+    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+      if (firebaseUser) {
+        try {
+          const userDoc = await getDoc(doc(db, 'users', firebaseUser.uid));
+          if (userDoc.exists()) {
+            const merged = { uid: firebaseUser.uid, ...userDoc.data() };
+            localStorage.setItem('tuitionpro_current_user', JSON.stringify(merged));
+            setUser(merged);
+          } else {
+            const isSA = firebaseUser.email?.includes('superadmin');
+            const isOwner = firebaseUser.email?.includes('owner');
+            const fallbackUser = {
+              uid: firebaseUser.uid,
+              email: firebaseUser.email,
+              role: isSA ? 'super_admin' : isOwner ? 'owner' : 'student',
+              full_name: firebaseUser.displayName || firebaseUser.email?.split('@')[0]
+            };
+            localStorage.setItem('tuitionpro_current_user', JSON.stringify(fallbackUser));
+            setUser(fallbackUser);
           }
+        } catch (err) {
+          const fallbackUser = { uid: firebaseUser.uid, email: firebaseUser.email, role: 'student' };
+          setUser(fallbackUser);
         }
-        setLoading(false);
-      });
-      return () => {
-        unsubscribe();
-        mediaQuery.removeEventListener('change', handleMediaChange);
-      };
-    } catch (e) {
+      } else {
+        localStorage.removeItem('tuitionpro_current_user');
+        setUser(null);
+      }
       setLoading(false);
-    }
+    });
+
+    return () => {
+      unsubscribe();
+      mediaQuery.removeEventListener('change', handleMediaChange);
+    };
   }, []);
 
   const login = async (identifier, password) => {
     const key = identifier.trim().toLowerCase();
 
-    // 1. Try Firebase Auth first if configured
     try {
       const userData = await loginWithFirebase(identifier, password);
       localStorage.setItem('tuitionpro_current_user', JSON.stringify(userData));
       setUser(userData);
       return userData;
     } catch (firebaseErr) {
-      // 2. Seamlessly authenticate demo accounts if Firebase keys not configured
-      if (DEMO_USERS[key]) {
-        const demoUser = DEMO_USERS[key];
-        localStorage.setItem('tuitionpro_current_user', JSON.stringify(demoUser));
-        setUser(demoUser);
-        return demoUser;
+      // Auto-provision 1-click demo accounts in Firebase Auth + Firestore if not yet created
+      if (DEMO_USERS[key] && password === 'password123') {
+        try {
+          const demoUserData = await ensureDemoFirebaseAccount(DEMO_USERS[key]);
+          localStorage.setItem('tuitionpro_current_user', JSON.stringify(demoUserData));
+          setUser(demoUserData);
+          return demoUserData;
+        } catch (provisionErr) {
+          if (provisionErr?.code === 'auth/operation-not-allowed') {
+            throw new Error('Enable Email/Password sign-in in Firebase Console -> Authentication -> Sign-in method.');
+          }
+          throw provisionErr;
+        }
+      }
+
+      if (firebaseErr?.code === 'auth/operation-not-allowed') {
+        throw new Error('Enable Email/Password sign-in in Firebase Console -> Authentication -> Sign-in method.');
       }
       throw firebaseErr;
     }

@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { registerStudentPending } from '../../services/firebaseService';
+import api from '../../api/axios';
+import StudentQRCard from '../../components/StudentQRCard';
+import { buildStudentQrCode } from '../../utils/qrHelper';
 import toast from 'react-hot-toast';
 import { 
   GraduationCap, 
@@ -34,7 +36,7 @@ export default function RegisterPage() {
     parentPhone: ''
   });
   const [loading, setLoading] = useState(false);
-  const [registeredRegNo, setRegisteredRegNo] = useState(null);
+  const [registeredStudent, setRegisteredStudent] = useState(null);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -43,21 +45,32 @@ export default function RegisterPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
+    const payload = {
+      full_name: formData.fullName,
+      dob: formData.dob,
+      gender: formData.gender,
+      email: formData.email,
+      phone: formData.phone,
+      address: formData.address,
+      school: formData.school,
+      grade: formData.grade,
+      parent_name: formData.parentName,
+      parent_phone: formData.parentPhone
+    };
+
     try {
-      const res = await registerStudentPending({
+      const res = await api.post('/auth/register', payload);
+      const finalRegNo = res.data?.reg_no || res.data?.regNo;
+      const finalQrCode = res.data?.qr_code || buildStudentQrCode(finalRegNo);
+
+      setRegisteredStudent({
+        reg_no: finalRegNo,
+        qr_code: finalQrCode,
         full_name: formData.fullName,
-        dob: formData.dob,
-        gender: formData.gender,
-        email: formData.email,
-        phone: formData.phone,
-        address: formData.address,
-        school: formData.school,
         grade: formData.grade,
-        parent_name: formData.parentName,
-        parent_phone: formData.parentPhone
+        school: formData.school
       });
-      setRegisteredRegNo(res.reg_no);
-      toast.success('Registration submitted for approval!');
+      toast.success('Registration submitted to Firebase & QR Card generated!');
     } catch (err) {
       toast.error(err.message || 'Registration failed');
     } finally {
@@ -65,35 +78,37 @@ export default function RegisterPage() {
     }
   };
 
-  if (registeredRegNo) {
+  if (registeredStudent) {
     return (
       <div className="min-h-screen relative flex items-center justify-center p-4 bg-[#f1f5f9] dark:bg-[#060913] bg-digital-grid overflow-hidden">
         <div className="absolute top-10 left-10 w-96 h-96 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none" />
-        <div className="relative max-w-md w-full bg-white/95 dark:bg-slate-900/95 backdrop-blur-2xl rounded-3xl shadow-2xl p-8 sm:p-10 text-center border border-slate-200/90 dark:border-slate-800 overflow-hidden">
+        <div className="relative max-w-lg w-full bg-white/95 dark:bg-slate-900/95 backdrop-blur-2xl rounded-3xl shadow-2xl p-6 sm:p-8 text-center border border-slate-200/90 dark:border-slate-800 overflow-hidden space-y-5">
           <div className="h-1.5 w-full bg-gradient-to-r from-emerald-500 via-teal-500 to-indigo-500 absolute top-0 left-0" />
           
-          <div className="w-16 h-16 rounded-3xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto mb-4 shadow-lg shadow-emerald-500/20">
-            <CheckCircle2 className="w-9 h-9" />
+          <div>
+            <div className="w-14 h-14 rounded-2xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto mb-3 shadow-lg shadow-emerald-500/20">
+              <CheckCircle2 className="w-8 h-8" />
+            </div>
+            
+            <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-1.5 tracking-tight">
+              Registration Submitted!
+            </h2>
+            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+              Your admission is currently <span className="font-bold text-amber-600 dark:text-amber-400">PENDING APPROVAL</span> by institute administration, and your QR Card has been auto-generated.
+            </p>
           </div>
           
-          <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-2 tracking-tight">
-            Registration Submitted!
-          </h2>
-          <p className="text-xs text-slate-600 dark:text-slate-300 mb-6 leading-relaxed">
-            Your admission is currently <span className="font-bold text-amber-600 dark:text-amber-400">PENDING APPROVAL</span> by institute administration.
-          </p>
+          <StudentQRCard
+            regNo={registeredStudent.reg_no}
+            qrCode={registeredStudent.qr_code}
+            fullName={registeredStudent.full_name}
+            grade={registeredStudent.grade}
+            school={registeredStudent.school}
+            status="pending"
+          />
           
-          <div className="bg-gradient-to-br from-indigo-50/80 to-violet-50/80 dark:from-slate-850 dark:to-slate-800 p-5 rounded-2xl border border-indigo-100 dark:border-slate-700 mb-6">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
-              Your Allocated Student ID
-            </span>
-            <span className="text-2xl font-mono font-black text-indigo-600 dark:text-indigo-400 tracking-wider">
-              {registeredRegNo}
-            </span>
-          </div>
-          
-          <p className="text-[11px] text-slate-400 mb-6 leading-relaxed">
-            Once approved by the owner, you can sign in directly using this ID and your designated password.
+          <p className="text-[11px] text-slate-400 leading-relaxed">
+            Download or screenshot this QR Card. Once approved and enrolled in a class, your Card Marker or Teacher can scan it to mark your attendance.
           </p>
           
           <Link to="/login" className="btn-primary w-full py-3 text-xs font-bold shadow-lg shadow-indigo-600/25">
@@ -266,7 +281,7 @@ export default function RegisterPage() {
             </div>
 
             <div>
-              <label className="label">Parent Phone (for SMS updates) *</label>
+              <label className="label">Parent / Guardian Phone *</label>
               <input 
                 type="tel" 
                 name="parentPhone" 

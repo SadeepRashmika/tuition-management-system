@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import api from '../../api/axios';
 import { useAuth } from '../../context/AuthContext';
 import { StatCard, LoadingSpinner } from '../../components/UI';
-import { CalendarCheck, BookOpen, ArrowRight, Sparkles, Calendar, Clock } from 'lucide-react';
+import { CalendarCheck, BookOpen, ArrowRight, Sparkles, Calendar, Clock, QrCode } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 export default function CMDashboard() {
@@ -37,8 +37,8 @@ export default function CMDashboard() {
               Quickly mark daily student attendance and view class check-in reports.
             </p>
           </div>
-          <Link to="/cardmarker/attendance" className="px-5 py-2.5 rounded-xl bg-white text-emerald-700 font-bold text-xs shadow-lg hover:scale-105 transition-transform inline-flex items-center gap-1.5 self-start md:self-auto">
-            <CalendarCheck className="w-4 h-4" /> Mark Attendance Now
+          <Link to="/cardmarker/attendance?mode=qr" className="px-5 py-2.5 rounded-xl bg-white text-emerald-700 font-bold text-xs shadow-lg hover:scale-105 transition-transform inline-flex items-center gap-1.5 self-start md:self-auto">
+            <QrCode className="w-4 h-4" /> Scan QR & Mark Cards
           </Link>
         </div>
       </div>
@@ -54,7 +54,7 @@ export default function CMDashboard() {
             <h3 className="font-bold text-slate-900 dark:text-white">Active Classes for Attendance</h3>
             <p className="text-xs text-slate-500">Select a class to start marking attendance</p>
           </div>
-          <Link to="/cardmarker/attendance" className="btn-primary text-xs">Mark Attendance <ArrowRight className="w-3.5 h-3.5" /></Link>
+          <Link to="/cardmarker/attendance?mode=qr" className="btn-primary text-xs">QR Scanner <ArrowRight className="w-3.5 h-3.5" /></Link>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
           {classes.map(c => (
@@ -66,7 +66,9 @@ export default function CMDashboard() {
                   <span>{c.teacher_name}</span> • <span className="inline-flex items-center gap-1"><Calendar className="w-3 h-3" /> {c.schedule_days}</span>
                 </p>
               </div>
-              <Link to="/cardmarker/attendance" className="btn-secondary text-xs shrink-0">Open Class</Link>
+              <Link to={`/cardmarker/attendance?classId=${c.id}&mode=qr`} className="btn-secondary text-xs shrink-0 inline-flex items-center gap-1.5">
+                <QrCode className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> Scan QR
+              </Link>
             </div>
           ))}
         </div>

@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import api from '../../api/axios';
 import { DataTable, Badge, Modal, PageHeader } from '../../components/UI';
+import QRScannerPanel from '../../components/QRScannerPanel';
+import { parseStudentQrPayload } from '../../utils/qrHelper';
 import toast from 'react-hot-toast';
 import { 
   Plus, 
@@ -11,7 +13,8 @@ import {
   CheckCircle2, 
   User, 
   BookOpen, 
-  ArrowUpRight 
+  ArrowUpRight,
+  QrCode
 } from 'lucide-react';
 
 export default function SAPayments() {
@@ -20,8 +23,9 @@ export default function SAPayments() {
   const [students, setStudents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
+  const [showQrScanner, setShowQrScanner] = useState(false);
   const [formData, setFormData] = useState({
-    studentId: '', classId: '', amount: '', month: new Date().toLocaleString('default', { month: 'long' }), year: new Date().getFullYear(), paymentMethod: 'cash', notes: ''
+    studentId: '', classId: '', amount: '', month: new Date().toLocaleString('default', { month: 'long' }), year: new Date().getFullYear(), paymentMethod: 'cash', notes: '', markPresent: true
   });
 
   const fetchData = async () => {
@@ -55,14 +59,36 @@ export default function SAPayments() {
     }));
   };
 
+  const handleQrStudentScan = async (qrText) => {
+    const { regNo } = parseStudentQrPayload(qrText);
+    const matched = students.find(
+      s => String(s.reg_no || '').toUpperCase() === regNo ||
+           String(s.qr_code || '').toUpperCase() === qrText.trim().toUpperCase()
+    );
+    if (!matched) {
+      toast.error(`No approved student found for "${regNo || qrText}"`);
+      return;
+    }
+    setFormData(prev => ({ ...prev, studentId: String(matched.id) }));
+    setShowQrScanner(false);
+    toast.success(`Selected ${matched.full_name} (${matched.reg_no})`);
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
       const res = await api.post('/payments', formData);
-      toast.success(res.data.message || 'Payment recorded successfully!');
+      const receiptNo = res.data?.receiptNo;
+
+      toast.success(
+        formData.markPresent
+          ? `Payment recorded (${receiptNo}) & Present updated!`
+          : (res.data.message || 'Payment recorded successfully!')
+      );
       setShowModal(false);
+      setShowQrScanner(false);
       setFormData({
-        studentId: '', classId: '', amount: '', month: new Date().toLocaleString('default', { month: 'long' }), year: new Date().getFullYear(), paymentMethod: 'cash', notes: ''
+        studentId: '', classId: '', amount: '', month: new Date().toLocaleString('default', { month: 'long' }), year: new Date().getFullYear(), paymentMethod: 'cash', notes: '', markPresent: true
       });
       fetchData();
     } catch (err) {
@@ -150,12 +176,21 @@ export default function SAPayments() {
         icon={CreditCard}
         badge={`Rs. ${totalRevenue.toLocaleString()} Total Collected`}
         actions={
-          <button 
-            onClick={() => setShowModal(true)} 
-            className="btn-primary flex items-center gap-2 text-xs py-2 px-3.5"
-          >
-            <Plus className="w-4 h-4" /> Issue New Receipt
-          </button>
+          <div className="flex items-center gap-2 flex-wrap">
+            <button
+              type="button"
+              onClick={() => { setShowQrScanner(true); setShowModal(true); }}
+              className="btn-secondary flex items-center gap-1.5 text-xs py-2 px-3"
+            >
+              <QrCode className="w-4 h-4 text-indigo-600 dark:text-indigo-400" /> Scan QR to Pay
+            </button>
+            <button 
+              onClick={() => { setShowQrScanner(false); setShowModal(true); }} 
+              className="btn-primary flex items-center gap-2 text-xs py-2 px-3.5"
+            >
+              <Plus className="w-4 h-4" /> Issue New Receipt
+            </button>
+          </div>
         }
       >
         <div className="flex flex-wrap items-center gap-4 text-xs font-medium text-slate-500 dark:text-slate-400">
@@ -183,13 +218,31 @@ export default function SAPayments() {
       {/* Record Payment Modal */}
       <Modal 
         isOpen={showModal} 
-        onClose={() => setShowModal(false)} 
+        onClose={() => { setShowModal(false); setShowQrScanner(false); }} 
         title="Issue Fee Receipt"
-        subtitle="Record cash, bank transfer, or online tuition fee payment"
+        subtitle="Record fee payment and optionally mark Present"
         icon={CreditCard}
-        size="md"
+        size="lg"
       >
         <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
+            <span className="text-xs font-semibold text-slate-500">
+              Select student manually or scan their QR Card
+            </span>
+            <button
+              type="button"
+              onClick={() => setShowQrScanner(v => !v)}
+              className="btn-secondary text-xs py-1.5 px-3"
+            >
+              <QrCode className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+              {showQrScanner ? 'Hide QR Scanner' : 'Scan Student QR'}
+            </button>
+          </div>
+
+          {showQrScanner && (
+            <QRScannerPanel onScan={handleQrStudentScan} />
+          )}
+
           <div>
             <label className="label">Enrolled Student *</label>
             <select 
@@ -282,10 +335,20 @@ export default function SAPayments() {
             />
           </div>
 
+          <label className="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-900/50">
+            <input
+              type="checkbox"
+              checked={Boolean(formData.markPresent)}
+              onChange={(e) => setFormData({ ...formData, markPresent: e.target.checked })}
+              className="rounded border-slate-300 text-emerald-600"
+            />
+            Also mark today&apos;s class attendance as Present
+          </label>
+
           <div className="flex justify-end gap-2.5 pt-3 border-t border-slate-100 dark:border-slate-800">
             <button 
               type="button" 
-              onClick={() => setShowModal(false)} 
+              onClick={() => { setShowModal(false); setShowQrScanner(false); }} 
               className="btn-secondary text-xs"
             >
               Cancel

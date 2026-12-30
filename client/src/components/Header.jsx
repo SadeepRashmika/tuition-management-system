@@ -146,8 +146,8 @@ export default function Header({ title, onMenuClick }) {
 
     // Authorized sub-routes for each role
     const routesByRole = {
-      teacher: ['dashboard', 'classes', 'students', 'attendance', 'materials', 'assignments', 'exams', 'qna', 'announcements', 'workplans', 'profile'],
-      student: ['dashboard', 'classes', 'attendance', 'materials', 'assignments', 'exams', 'qna', 'payments', 'announcements', 'profile'],
+      teacher: ['dashboard', 'classes', 'students', 'attendance', 'materials', 'qna', 'announcements', 'workplans', 'profile'],
+      student: ['dashboard', 'classes', 'attendance', 'materials', 'qna', 'payments', 'announcements', 'profile'],
       super_admin: ['dashboard', 'advertisements', 'reviews', 'students', 'teachers', 'cardmarkers', 'classes', 'payments', 'reports', 'users', 'announcements'],
       owner: ['dashboard', 'advertisements', 'reviews', 'students', 'teachers', 'cardmarkers', 'classes', 'payments', 'reports', 'announcements'],
       card_marker: ['dashboard', 'attendance', 'reports']

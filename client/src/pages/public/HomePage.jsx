@@ -517,7 +517,7 @@ export default function HomePage() {
               {[
                 '⚡ Combined Maths', '🔬 A/L Physics', '🧪 Chemistry', '🧬 Biology',
                 '💻 ICT & Coding', '📘 O/L Mathematics', '🇬🇧 English Medium',
-                '📱 Smart Attendance', '📄 Instant PDF Tutes', '🏆 Live Online Exams'
+                '📱 Smart Attendance', '📄 Instant PDF Tutes', '🎟️ Instant QR Cards'
               ].map((item, i) => (
                 <span
                   key={`${loopIdx}-${i}`}

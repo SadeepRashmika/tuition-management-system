@@ -2,15 +2,13 @@ import { useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import Sidebar from '../components/Sidebar';
 import Header from '../components/Header';
-import { LayoutDashboard, BookOpen, CalendarCheck, FileText, ClipboardList, PenTool, MessageCircle, CreditCard, User, Megaphone } from 'lucide-react';
+import { LayoutDashboard, BookOpen, CalendarCheck, FileText, MessageCircle, CreditCard, User, Megaphone } from 'lucide-react';
 
 const links = [
   { to: '/student', icon: LayoutDashboard, label: 'Dashboard' },
   { to: '/student/classes', icon: BookOpen, label: 'My Classes' },
   { to: '/student/attendance', icon: CalendarCheck, label: 'Attendance' },
   { to: '/student/materials', icon: FileText, label: 'Materials' },
-  { to: '/student/assignments', icon: ClipboardList, label: 'Assignments' },
-  { to: '/student/exams', icon: PenTool, label: 'Exams' },
   { to: '/student/qna', icon: MessageCircle, label: 'Q&A' },
   { to: '/student/payments', icon: CreditCard, label: 'Payments' },
   { to: '/student/announcements', icon: Megaphone, label: 'Announcements' },

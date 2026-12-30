@@ -32,20 +32,14 @@ export default function StudentAttendance() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {summary.map((s, i) => {
-          const pct = s.total_days > 0 ? Math.round((s.present / s.total_days) * 100) : 0;
           return (
             <div key={i} className="card space-y-2">
               <span className="font-mono text-xs text-primary-600 font-semibold">{s.class_no}</span>
               <h4 className="font-semibold text-gray-800 dark:text-white">{s.class_name}</h4>
               <div className="flex justify-between text-xs text-gray-500 pt-2 border-t border-gray-100 dark:border-gray-700">
-                <span>Present: <b className="text-green-600">{s.present}</b></span>
-                <span>Absent: <b className="text-red-600">{s.absent}</b></span>
-                <span>Total: {s.total_days}</span>
+                <span>Sessions Present: <b className="text-green-600">{s.present}</b></span>
+                <span className="text-emerald-600 font-semibold">QR Verified</span>
               </div>
-              <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2 mt-2">
-                <div className="bg-green-600 h-2 rounded-full" style={{ width: `${pct}%` }}></div>
-              </div>
-              <p className="text-xs text-right text-gray-400 font-medium">{pct}% attendance</p>
             </div>
           );
         })}

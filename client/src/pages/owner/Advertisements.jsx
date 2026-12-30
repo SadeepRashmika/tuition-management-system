@@ -37,7 +37,7 @@ export default function OwnerAdvertisements() {
   const fetchAds = async () => {
     setLoading(true);
     try {
-      const res = await api.get('/homepage-ads');
+      const res = await api.get('/homepage-ads/all');
       setAds(res.data.data || []);
     } catch (err) {
       toast.error('Failed to load advertisements');

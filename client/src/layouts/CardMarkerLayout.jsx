@@ -2,11 +2,11 @@ import { useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import Sidebar from '../components/Sidebar';
 import Header from '../components/Header';
-import { LayoutDashboard, CalendarCheck, BarChart3 } from 'lucide-react';
+import { LayoutDashboard, QrCode, BarChart3 } from 'lucide-react';
 
 const links = [
   { to: '/cardmarker', icon: LayoutDashboard, label: 'Dashboard' },
-  { to: '/cardmarker/attendance', icon: CalendarCheck, label: 'Mark Attendance' },
+  { to: '/cardmarker/attendance', icon: QrCode, label: 'QR Card Marking' },
   { to: '/cardmarker/reports', icon: BarChart3, label: 'Reports' },
 ];
 

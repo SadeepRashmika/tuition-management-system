@@ -39,8 +39,6 @@ import TeacherClasses from './pages/teacher/Classes';
 import TeacherStudents from './pages/teacher/Students';
 import TeacherAttendance from './pages/teacher/Attendance';
 import TeacherMaterials from './pages/teacher/Materials';
-import TeacherAssignments from './pages/teacher/Assignments';
-import TeacherExams from './pages/teacher/Exams';
 import TeacherQnA from './pages/teacher/QnA';
 import TeacherAnnouncements from './pages/teacher/Announcements';
 import TeacherWorkPlans from './pages/teacher/WorkPlans';
@@ -51,8 +49,6 @@ import StudentDashboard from './pages/student/Dashboard';
 import StudentClasses from './pages/student/Classes';
 import StudentAttendance from './pages/student/Attendance';
 import StudentMaterials from './pages/student/Materials';
-import StudentAssignments from './pages/student/Assignments';
-import StudentExams from './pages/student/Exams';
 import StudentQnA from './pages/student/QnA';
 import StudentPayments from './pages/student/Payments';
 import StudentProfile from './pages/student/Profile';
@@ -131,8 +127,6 @@ export default function App() {
           <Route path="students" element={<TeacherStudents />} />
           <Route path="attendance" element={<TeacherAttendance />} />
           <Route path="materials" element={<TeacherMaterials />} />
-          <Route path="assignments" element={<TeacherAssignments />} />
-          <Route path="exams" element={<TeacherExams />} />
           <Route path="qna" element={<TeacherQnA />} />
           <Route path="announcements" element={<TeacherAnnouncements />} />
           <Route path="workplans" element={<TeacherWorkPlans />} />
@@ -144,8 +138,6 @@ export default function App() {
           <Route path="classes" element={<StudentClasses />} />
           <Route path="attendance" element={<StudentAttendance />} />
           <Route path="materials" element={<StudentMaterials />} />
-          <Route path="assignments" element={<StudentAssignments />} />
-          <Route path="exams" element={<StudentExams />} />
           <Route path="qna" element={<StudentQnA />} />
           <Route path="payments" element={<StudentPayments />} />
           <Route path="profile" element={<StudentProfile />} />

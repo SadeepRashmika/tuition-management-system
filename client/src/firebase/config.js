@@ -20,4 +20,10 @@ export const auth = getAuth(app);
 export const db = getFirestore(app);
 export const storage = getStorage(app);
 
+export const getSecondaryAuth = () => {
+  const existing = getApps().find(a => a.name === 'SecondaryAuth');
+  const secApp = existing || initializeApp(firebaseConfig, 'SecondaryAuth');
+  return getAuth(secApp);
+};
+
 export default app;

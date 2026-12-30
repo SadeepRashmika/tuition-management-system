@@ -45,7 +45,7 @@ export default function StudentMaterials() {
 
   const enrolledClassIds = myEnrollments
     .filter(e => e.status === 'approved')
-    .map(e => Number(e.class_id));
+    .map(e => String(e.class_id));
 
   return (
     <div className="space-y-6">
@@ -64,7 +64,7 @@ export default function StudentMaterials() {
             >
               <option value="all">All Tuition Classes (Overview)</option>
               {allClasses.map(c => {
-                const isEnrolled = enrolledClassIds.includes(Number(c.id));
+                const isEnrolled = enrolledClassIds.includes(String(c.id));
                 return (
                   <option key={c.id} value={c.id}>
                     {isEnrolled ? '✅ Enrolled: ' : '👁️ Preview: '} {c.class_name}
@@ -89,7 +89,7 @@ export default function StudentMaterials() {
             </div>
           ) : (
             materials.map(m => {
-              const isEnrolled = enrolledClassIds.includes(Number(m.class_id));
+              const isEnrolled = enrolledClassIds.includes(String(m.class_id));
               return (
                 <div 
                   key={m.id} 

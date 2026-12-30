@@ -1,85 +1,177 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import api from '../../api/axios';
+import { useAuth } from '../../context/AuthContext';
 import toast from 'react-hot-toast';
-import { 
-  Check, 
-  X, 
-  Clock, 
-  Save, 
-  CheckCircle2, 
-  Users, 
-  Calendar, 
-  Sparkles, 
+import {
+  Check,
+  Save,
+  CheckCircle2,
+  Users,
   Search,
-  CheckCheck
+  CheckCheck,
+  QrCode,
+  Volume2,
+  VolumeX,
+  AlertTriangle,
+  CreditCard,
+  ScanLine,
+  UserCheck,
+  Receipt,
+  RotateCcw
 } from 'lucide-react';
-import { PageHeader, LoadingSpinner } from '../../components/UI';
+import { PageHeader, LoadingSpinner, Modal } from '../../components/UI';
+import QRScannerPanel from '../../components/QRScannerPanel';
+import { playScanBeep } from '../../utils/qrHelper';
 
 export default function TeacherAttendance() {
+  const { user } = useAuth();
+  const [searchParams] = useSearchParams();
+  const isCardMarker = user?.role === 'card_marker';
+
   const [classes, setClasses] = useState([]);
   const [selectedClass, setSelectedClass] = useState('');
   const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
   const [students, setStudents] = useState([]);
   const [attendance, setAttendance] = useState({});
+  const [markedViaMap, setMarkedViaMap] = useState({});
+  const [paidStudentMap, setPaidStudentMap] = useState({});
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState('');
 
+  // QR Scanner & SMS UI states
+  const [showScanner, setShowScanner] = useState(
+    () => isCardMarker || searchParams.get('mode') === 'qr'
+  );
+  const [soundEnabled, setSoundEnabled] = useState(true);
+  const [lastScanResult, setLastScanResult] = useState(null);
+  const [recentScans, setRecentScans] = useState([]);
+
+  // Quick Fee Collection Modal
+  const [feeModalStudent, setFeeModalStudent] = useState(null);
+  const [feeForm, setFeeForm] = useState({
+    amount: '',
+    month: new Date().toLocaleString('en-US', { month: 'long' }),
+    year: new Date().getFullYear(),
+    paymentMethod: 'cash',
+    notes: ''
+  });
+  const [collectingFee, setCollectingFee] = useState(false);
+
   useEffect(() => {
-    api.get('/classes/my').then(res => {
+    const endpoint = isCardMarker ? '/classes' : '/classes/my';
+    api.get(endpoint).then(res => {
       const cls = res.data.data || [];
       setClasses(cls);
-      if (cls.length > 0) setSelectedClass(cls[0].id);
+      const paramClassId = searchParams.get('classId');
+      if (paramClassId && cls.some(c => String(c.id) === String(paramClassId))) {
+        setSelectedClass(paramClassId);
+      } else if (cls.length > 0) {
+        setSelectedClass(cls[0].id);
+      }
     });
-  }, []);
+  }, [isCardMarker]);
 
-  const loadData = async () => {
+  const currentClassObj = classes.find(c => String(c.id) === String(selectedClass));
+
+  const loadData = useCallback(async () => {
     if (!selectedClass) return;
     setLoading(true);
     try {
-      const [enrolledRes, attRes] = await Promise.all([
+      const [enrolledRes, attRes, paymentsRes] = await Promise.all([
         api.get(`/enrollments/class/${selectedClass}`),
-        api.get(`/attendance/class/${selectedClass}/date/${date}`)
+        api.get(`/attendance/class/${selectedClass}/date/${date}`),
+        api.get('/payments')
       ]);
+
       const approved = (enrolledRes.data.data || []).filter(e => e.status === 'approved');
       setStudents(approved);
 
       const map = {};
+      const viaMap = {};
       (attRes.data.data || []).forEach(a => {
-        map[a.student_id] = a.status;
-      });
-      // default rest to present
-      approved.forEach(s => {
-        if (!map[s.student_id]) map[s.student_id] = 'present';
+        if (a.status === 'present') {
+          map[a.student_id] = 'present';
+          if (a.marked_via) viaMap[a.student_id] = a.marked_via;
+        }
       });
       setAttendance(map);
+      setMarkedViaMap(viaMap);
+
+      const now = new Date();
+      const currentMonth = now.toLocaleString('en-US', { month: 'long' }).toLowerCase();
+      const currentYear = now.getFullYear();
+      const pMap = {};
+      (paymentsRes.data.data || []).forEach(p => {
+        if (
+          String(p.class_id) === String(selectedClass) &&
+          String(p.month || '').toLowerCase() === currentMonth &&
+          Number(p.year) === currentYear &&
+          p.status === 'paid'
+        ) {
+          pMap[String(p.student_id)] = true;
+          if (p.reg_no) pMap[String(p.reg_no).toUpperCase()] = true;
+        }
+      });
+      setPaidStudentMap(pMap);
     } catch (err) {
       toast.error('Failed to load class attendance');
     } finally {
       setLoading(false);
     }
-  };
+  }, [selectedClass, date]);
 
   useEffect(() => {
     loadData();
-  }, [selectedClass, date]);
+  }, [loadData]);
 
-  const setStatus = (studentId, status) => {
-    setAttendance(prev => ({ ...prev, [studentId]: status }));
+  const togglePresent = async (enrollmentRow) => {
+    const sid = enrollmentRow.student_id;
+    const isCurrentlyPresent = attendance[sid] === 'present';
+    const nextStatus = isCurrentlyPresent ? '' : 'present';
+
+    setAttendance(prev => {
+      const copy = { ...prev };
+      if (nextStatus) copy[sid] = 'present';
+      else delete copy[sid];
+      return copy;
+    });
+    setMarkedViaMap(prev => ({ ...prev, [sid]: nextStatus ? 'manual' : '' }));
+
+    try {
+      await api.post('/attendance/bulk', {
+        classId: selectedClass,
+        date,
+        records: [{ studentId: sid, status: nextStatus, marked_via: 'manual' }]
+      });
+
+      if (nextStatus === 'present') {
+        toast.success(`${enrollmentRow.full_name} marked Present`);
+      } else {
+        toast.success(`Cleared attendance for ${enrollmentRow.full_name}`);
+      }
+    } catch {
+      toast.error('Failed to update attendance');
+    }
   };
 
-  const handleMarkAll = (status) => {
+  const handleMarkAllPresent = () => {
     const updated = {};
+    const viaUpdated = {};
     students.forEach(s => {
-      updated[s.student_id] = status;
+      updated[s.student_id] = 'present';
+      viaUpdated[s.student_id] = 'manual';
     });
     setAttendance(updated);
-    toast.success(`Marked all students as ${status.toUpperCase()}!`);
+    setMarkedViaMap(viaUpdated);
+    toast.success('All students marked Present! Click Save Attendance to persist.');
   };
 
   const handleSave = async () => {
-    const records = Object.keys(attendance).map(studentId => ({
-      studentId,
-      status: attendance[studentId]
+    const records = students.map(s => ({
+      studentId: s.student_id,
+      status: attendance[s.student_id] === 'present' ? 'present' : '',
+      marked_via: markedViaMap[s.student_id] || 'manual'
     }));
     try {
       await api.post('/attendance/bulk', {
@@ -87,73 +179,226 @@ export default function TeacherAttendance() {
         date,
         records
       });
-      toast.success('Attendance records saved successfully! 💾');
+      toast.success('Attendance records saved successfully!');
     } catch (err) {
       toast.error('Failed to save attendance');
     }
   };
 
+  const handleQrScan = useCallback(async (qrText) => {
+    if (!selectedClass) {
+      toast.error('Please select a class first');
+      return;
+    }
+    try {
+      const res = await api.post('/attendance/qr-scan', {
+        classId: selectedClass,
+        date,
+        qrText,
+        status: 'present',
+        markedBy: user?.full_name || 'Staff'
+      });
+
+      const data = res.data;
+      const scannedAt = new Date().toLocaleTimeString([], {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      });
+
+      if (data.success) {
+        const sid = data.enrollment?.student_id ?? data.attendance?.student_id;
+        if (sid !== undefined) {
+          setAttendance(prev => ({ ...prev, [sid]: 'present' }));
+          setMarkedViaMap(prev => ({ ...prev, [sid]: 'qr' }));
+        }
+
+        if (soundEnabled) {
+          playScanBeep(data.alreadyMarked ? 'warning' : 'success');
+        }
+
+        const resultObj = {
+          ok: true,
+          alreadyMarked: data.alreadyMarked,
+          student: data.student,
+          studentId: sid,
+          studentName: data.student?.full_name || 'Student',
+          regNo: data.student?.reg_no || '',
+          paymentPaidThisMonth: data.paymentPaidThisMonth,
+          monthName: data.monthName,
+          scannedAt
+        };
+        setLastScanResult(resultObj);
+        setRecentScans(prev => [resultObj, ...prev].slice(0, 8));
+
+        toast.success(
+          data.alreadyMarked
+            ? `${resultObj.studentName} (${resultObj.regNo}) already marked Present`
+            : `Present marked: ${resultObj.studentName} (${resultObj.regNo})`
+        );
+      } else {
+        if (soundEnabled) playScanBeep('error');
+        const errObj = {
+          ok: false,
+          scanStatus: data.scanStatus,
+          message: data.message,
+          studentName: data.student?.full_name,
+          regNo: data.student?.reg_no || data.parsedCode,
+          scannedAt
+        };
+        setLastScanResult(errObj);
+        toast.error(data.message || 'Invalid QR card');
+      }
+    } catch (err) {
+      if (soundEnabled) playScanBeep('error');
+      toast.error('Failed to process QR scan');
+    }
+  }, [selectedClass, date, soundEnabled, user, currentClassObj]);
+
+  const openFeeModal = (studentLike) => {
+    const sid = studentLike.student_id ?? studentLike.id;
+    setFeeModalStudent({
+      id: studentLike.id ?? sid,
+      student_id: sid,
+      reg_no: studentLike.reg_no,
+      full_name: studentLike.full_name
+    });
+    setFeeForm({
+      amount: currentClassObj?.fee || '',
+      month: new Date().toLocaleString('en-US', { month: 'long' }),
+      year: new Date().getFullYear(),
+      paymentMethod: 'cash',
+      notes: ''
+    });
+  };
+
+  const handleCollectFee = async (e) => {
+    e.preventDefault();
+    if (!feeModalStudent || !selectedClass) return;
+    setCollectingFee(true);
+    try {
+      const res = await api.post('/payments', {
+        studentId: feeModalStudent.id,
+        regNo: feeModalStudent.reg_no,
+        studentName: feeModalStudent.full_name,
+        classId: selectedClass,
+        className: currentClassObj?.class_name || '',
+        amount: Number(feeForm.amount || currentClassObj?.fee || 0),
+        month: feeForm.month,
+        year: Number(feeForm.year),
+        paymentMethod: feeForm.paymentMethod,
+        notes: feeForm.notes,
+        markPresent: true,
+        attendanceDate: date,
+        markedVia: 'payment'
+      });
+
+      const receiptNo = res.data?.receiptNo;
+
+      // Update attendance & fee paid UI immediately
+      setAttendance(prev => ({ ...prev, [feeModalStudent.student_id]: 'present' }));
+      setMarkedViaMap(prev => ({ ...prev, [feeModalStudent.student_id]: prev[feeModalStudent.student_id] || 'payment' }));
+      setPaidStudentMap(prev => ({
+        ...prev,
+        [String(feeModalStudent.student_id)]: true,
+        [String(feeModalStudent.id)]: true,
+        [String(feeModalStudent.reg_no || '').toUpperCase()]: true
+      }));
+
+      if (lastScanResult && String(lastScanResult.regNo).toUpperCase() === String(feeModalStudent.reg_no).toUpperCase()) {
+        setLastScanResult(prev => ({
+          ...prev,
+          paymentPaidThisMonth: true
+        }));
+      }
+
+      toast.success(`Fee paid (${receiptNo}) & Present updated!`);
+      setFeeModalStudent(null);
+    } catch {
+      toast.error('Failed to record fee payment');
+    } finally {
+      setCollectingFee(false);
+    }
+  };
+
   const filteredStudents = search.trim()
-    ? students.filter(s => 
-        (s.full_name || '').toLowerCase().includes(search.toLowerCase()) || 
+    ? students.filter(s =>
+        (s.full_name || '').toLowerCase().includes(search.toLowerCase()) ||
         (s.reg_no || '').toLowerCase().includes(search.toLowerCase())
       )
     : students;
 
-  const presentCount = Object.values(attendance).filter(st => st === 'present').length;
-  const lateCount = Object.values(attendance).filter(st => st === 'late').length;
-  const absentCount = Object.values(attendance).filter(st => st === 'absent').length;
+  const presentCount = students.filter(s => attendance[s.student_id] === 'present').length;
+  const pendingScanCount = Math.max(0, students.length - presentCount);
+  const currentMonthLabel = new Date().toLocaleString('en-US', { month: 'long' });
 
   return (
     <div className="space-y-5">
       {/* Page Header */}
       <PageHeader
-        title="Session Attendance Registry"
-        subtitle="Record in-person or online attendance, manage roll-call statuses, and audit participation."
-        icon={CheckCircle2}
-        badge="Session Roster"
+        title="QR Card Marking & Fee Desk"
+        subtitle="Scan student QR cards to mark Present and collect monthly class fees."
+        icon={QrCode}
+        badge={isCardMarker ? 'Card Marker Desk' : 'Teacher Roster'}
         actions={
           <div className="flex items-center gap-2 flex-wrap">
-            <select 
-              value={selectedClass} 
-              onChange={(e) => setSelectedClass(e.target.value)} 
+            <select
+              value={selectedClass}
+              onChange={(e) => setSelectedClass(e.target.value)}
               className="input text-xs py-2 w-auto min-w-[160px] rounded-xl font-bold"
             >
               {classes.map(c => <option key={c.id} value={c.id}>{c.class_name}</option>)}
             </select>
-            <input 
-              type="date" 
-              value={date} 
-              onChange={(e) => setDate(e.target.value)} 
-              className="input text-xs py-2 w-auto rounded-xl font-medium" 
+            <input
+              type="date"
+              value={date}
+              onChange={(e) => setDate(e.target.value)}
+              className="input text-xs py-2 w-auto rounded-xl font-medium"
             />
-            <button 
-              onClick={handleSave} 
-              className="btn-primary flex items-center gap-1.5 text-xs py-2 px-3.5"
+            <button
+              type="button"
+              onClick={() => setShowScanner(v => !v)}
+              className={`${showScanner ? 'btn-secondary' : 'btn-primary'} flex items-center gap-1.5 text-xs py-2 px-3.5`}
             >
-              <Save className="w-4 h-4" /> Save Attendance
+              <ScanLine className="w-4 h-4" />
+              {showScanner ? 'Hide QR Scanner' : 'Scan QR Card'}
+            </button>
+            <button
+              type="button"
+              onClick={() => setSoundEnabled(v => !v)}
+              className="btn-secondary p-2"
+              title={soundEnabled ? 'Mute scan beep' : 'Enable scan beep'}
+            >
+              {soundEnabled ? <Volume2 className="w-4 h-4 text-indigo-600 dark:text-indigo-400" /> : <VolumeX className="w-4 h-4 text-slate-400" />}
+            </button>
+            <button
+              type="button"
+              onClick={handleSave}
+              className="btn-success flex items-center gap-1.5 text-xs py-2 px-3.5"
+            >
+              <Save className="w-4 h-4" /> Save
             </button>
           </div>
         }
       >
-        {/* Quick summary badges & Mark All Shortcuts */}
+        {/* Present-Only Summary Strip */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="px-3 py-1 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 font-bold">
               Present: {presentCount}
             </span>
-            <span className="px-3 py-1 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 font-bold">
-              Late: {lateCount}
+            <span className="px-3 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 font-bold">
+              Not Marked Yet: {pendingScanCount}
             </span>
-            <span className="px-3 py-1 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 font-bold">
-              Absent: {absentCount}
+            <span className="px-3 py-1 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 font-bold">
+              Total Enrolled: {students.length}
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
-            <button 
-              type="button" 
-              onClick={() => handleMarkAll('present')}
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={handleMarkAllPresent}
               className="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1"
             >
               <CheckCheck className="w-3.5 h-3.5" /> Mark All Present
@@ -162,17 +407,134 @@ export default function TeacherAttendance() {
         </div>
       </PageHeader>
 
+      {/* QR Scanner Panel */}
+      {showScanner && (
+        <div className="space-y-4">
+          <QRScannerPanel
+            onScan={handleQrScan}
+            disabled={!selectedClass}
+          />
+
+          {/* Last Scan Feedback Banner */}
+          {lastScanResult && (
+            <div className={`p-4 rounded-2xl border flex flex-col md:flex-row md:items-center justify-between gap-3 transition-all ${
+              lastScanResult.ok
+                ? 'bg-emerald-50/90 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800'
+                : 'bg-rose-50/90 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800'
+            }`}>
+              <div className="flex items-start sm:items-center gap-3">
+                <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+                  lastScanResult.ok
+                    ? 'bg-emerald-600 text-white'
+                    : 'bg-rose-600 text-white'
+                }`}>
+                  {lastScanResult.ok ? <UserCheck className="w-5 h-5" /> : <AlertTriangle className="w-5 h-5" />}
+                </div>
+                <div>
+                  {lastScanResult.ok ? (
+                    <>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <h4 className="text-sm font-black text-slate-900 dark:text-white">
+                          {lastScanResult.studentName}
+                        </h4>
+                        <span className="font-mono text-xs font-bold text-indigo-600 dark:text-indigo-400 bg-white/80 dark:bg-slate-800 px-2 py-0.5 rounded-md">
+                          {lastScanResult.regNo}
+                        </span>
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-emerald-600 text-white">
+                          PRESENT
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">
+                        {lastScanResult.alreadyMarked ? 'Already marked Present today' : 'Marked Present via QR'} at {lastScanResult.scannedAt}
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      <h4 className="text-sm font-black text-rose-800 dark:text-rose-200">
+                        Scan Rejected {lastScanResult.regNo ? `(${lastScanResult.regNo})` : ''}
+                      </h4>
+                      <p className="text-xs text-rose-700 dark:text-rose-300 mt-0.5">
+                        {lastScanResult.message}
+                      </p>
+                    </>
+                  )}
+                </div>
+              </div>
+
+              {lastScanResult.ok && (
+                <div className="flex flex-wrap items-center gap-2 self-start md:self-auto">
+                  {lastScanResult.paymentPaidThisMonth ? (
+                    <span className="px-3 py-1.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-200 border border-emerald-300/70 dark:border-emerald-700">
+                      <CreditCard className="w-3.5 h-3.5" />
+                      {lastScanResult.monthName} Fee Paid
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => openFeeModal({
+                        id: lastScanResult.student?.id ?? lastScanResult.studentId,
+                        student_id: lastScanResult.studentId,
+                        reg_no: lastScanResult.regNo,
+                        full_name: lastScanResult.studentName
+                      })}
+                      className="px-3 py-1.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 bg-amber-500 hover:bg-amber-600 text-white shadow-sm"
+                    >
+                      <CreditCard className="w-3.5 h-3.5" />
+                      Collect {lastScanResult.monthName} Fee
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Recent Session QR Scans */}
+          {recentScans.length > 0 && (
+            <div className="card py-3.5 px-4">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
+                  Recent QR Scans ({recentScans.length})
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setRecentScans([])}
+                  className="text-[11px] font-semibold text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                >
+                  Clear Log
+                </button>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {recentScans.map((item, i) => (
+                  <div
+                    key={`${item.regNo}-${i}`}
+                    className="px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 text-[11px] flex items-center gap-2"
+                  >
+                    <span className="font-mono font-bold text-indigo-600 dark:text-indigo-400">{item.regNo}</span>
+                    <span className="font-semibold text-slate-800 dark:text-slate-200">{item.studentName}</span>
+                    <span className="px-1.5 py-0.2 rounded text-[10px] font-bold uppercase bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+                      Present
+                    </span>
+                    <span className="text-slate-400">{item.scannedAt}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
       {/* Main Student Roster Card */}
       <div className="card space-y-4">
         {/* Filter bar */}
         <div className="flex items-center justify-between gap-3">
           <div className="relative max-w-xs w-full">
             <Search className="w-3.5 h-3.5 absolute left-3.5 top-3 text-slate-400" />
-            <input 
-              type="text" 
-              placeholder="Search student or Reg ID..." 
-              value={search} 
-              onChange={e => setSearch(e.target.value)} 
+            <input
+              type="text"
+              placeholder="Search student or Reg ID..."
+              value={search}
+              onChange={e => setSearch(e.target.value)}
               className="input pl-9 text-xs py-2 rounded-xl"
             />
           </div>
@@ -191,10 +553,16 @@ export default function TeacherAttendance() {
         ) : (
           <div className="divide-y divide-slate-100 dark:divide-slate-800/80">
             {filteredStudents.map((s, index) => {
-              const current = attendance[s.student_id] || 'present';
+              const isPresent = attendance[s.student_id] === 'present';
+              const via = markedViaMap[s.student_id];
+              const isPaid = Boolean(
+                paidStudentMap[String(s.student_id)] ||
+                paidStudentMap[String(s.reg_no || '').toUpperCase()]
+              );
+
               return (
-                <div 
-                  key={s.id || s.student_id || index} 
+                <div
+                  key={s.id || s.student_id || index}
                   className="py-3 px-1 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/60 dark:hover:bg-slate-850/40 rounded-xl transition"
                 >
                   <div className="flex items-center gap-3">
@@ -202,46 +570,58 @@ export default function TeacherAttendance() {
                       {s.full_name?.charAt(0) || 'S'}
                     </div>
                     <div>
-                      <span className="font-mono text-xs text-indigo-600 dark:text-indigo-400 font-bold bg-indigo-50 dark:bg-indigo-950/60 px-2 py-0.5 rounded-md border border-indigo-200/60 dark:border-indigo-900/40">
-                        {s.reg_no}
-                      </span>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="font-mono text-xs text-indigo-600 dark:text-indigo-400 font-bold bg-indigo-50 dark:bg-indigo-950/60 px-2 py-0.5 rounded-md border border-indigo-200/60 dark:border-indigo-900/40">
+                          {s.reg_no}
+                        </span>
+                        {via === 'qr' && isPresent && (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
+                            <QrCode className="w-3 h-3" /> QR Marked
+                          </span>
+                        )}
+                        <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                          isPaid
+                            ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800'
+                            : 'bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800'
+                        }`}>
+                          <CreditCard className="w-3 h-3" />
+                          {isPaid ? `${currentMonthLabel} Paid` : `${currentMonthLabel} Unpaid`}
+                        </span>
+                      </div>
                       <p className="font-bold text-xs text-slate-900 dark:text-white mt-1">{s.full_name}</p>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-1.5 self-end sm:self-auto">
+                  <div className="flex items-center gap-2 self-end sm:self-auto">
+                    {!isPaid && (
+                      <button
+                        type="button"
+                        onClick={() => openFeeModal(s)}
+                        className="px-3 py-1.5 text-xs rounded-xl font-bold bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 hover:bg-amber-100 dark:hover:bg-amber-900/50 transition flex items-center gap-1"
+                      >
+                        <CreditCard className="w-3.5 h-3.5" /> Pay Fee
+                      </button>
+                    )}
+
                     <button
                       type="button"
-                      onClick={() => setStatus(s.student_id, 'present')}
-                      className={`px-3 py-1.5 text-xs rounded-xl font-bold transition flex items-center gap-1 ${
-                        current === 'present' 
-                          ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-sm shadow-emerald-600/30 ring-2 ring-emerald-400/40' 
-                          : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/40'
+                      onClick={() => togglePresent(s)}
+                      className={`px-3.5 py-1.5 text-xs rounded-xl font-bold transition flex items-center gap-1.5 ${
+                        isPresent
+                          ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-sm shadow-emerald-600/30 ring-2 ring-emerald-400/40'
+                          : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 border border-slate-200 dark:border-slate-700'
                       }`}
                     >
-                      <Check className="w-3.5 h-3.5" /> Present
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setStatus(s.student_id, 'late')}
-                      className={`px-3 py-1.5 text-xs rounded-xl font-bold transition flex items-center gap-1 ${
-                        current === 'late' 
-                          ? 'bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-sm shadow-amber-500/30 ring-2 ring-amber-400/40' 
-                          : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-amber-50 dark:hover:bg-amber-950/40'
-                      }`}
-                    >
-                      <Clock className="w-3.5 h-3.5" /> Late
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setStatus(s.student_id, 'absent')}
-                      className={`px-3 py-1.5 text-xs rounded-xl font-bold transition flex items-center gap-1 ${
-                        current === 'absent' 
-                          ? 'bg-gradient-to-r from-rose-600 to-pink-600 text-white shadow-sm shadow-rose-600/30 ring-2 ring-rose-400/40' 
-                          : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-rose-50 dark:hover:bg-rose-950/40'
-                      }`}
-                    >
-                      <X className="w-3.5 h-3.5" /> Absent
+                      {isPresent ? (
+                        <>
+                          <Check className="w-3.5 h-3.5" /> Present
+                          <RotateCcw className="w-3 h-3 opacity-75 ml-0.5" title="Click to undo" />
+                        </>
+                      ) : (
+                        <>
+                          <Check className="w-3.5 h-3.5" /> Mark Present
+                        </>
+                      )}
                     </button>
                   </div>
                 </div>
@@ -250,6 +630,95 @@ export default function TeacherAttendance() {
           </div>
         )}
       </div>
+
+      {/* Quick Class Fee Collection Modal */}
+      <Modal
+        isOpen={!!feeModalStudent}
+        onClose={() => setFeeModalStudent(null)}
+        title="Collect Class Fee & Mark Present"
+        subtitle={feeModalStudent ? `${feeModalStudent.full_name} (${feeModalStudent.reg_no})` : ''}
+        icon={Receipt}
+        size="md"
+      >
+        {feeModalStudent && (
+          <form onSubmit={handleCollectFee} className="space-y-4 text-xs">
+            <div className="p-3 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200/70 dark:border-indigo-900/50">
+              <p className="font-bold text-slate-900 dark:text-white">{currentClassObj?.class_name}</p>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                Collecting fee will automatically mark <b>Present</b> for {date}.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="label">Amount (Rs.) *</label>
+                <input
+                  type="number"
+                  required
+                  min="0"
+                  value={feeForm.amount}
+                  onChange={(e) => setFeeForm({ ...feeForm, amount: e.target.value })}
+                  className="input text-xs"
+                />
+              </div>
+              <div>
+                <label className="label">Payment Method</label>
+                <select
+                  value={feeForm.paymentMethod}
+                  onChange={(e) => setFeeForm({ ...feeForm, paymentMethod: e.target.value })}
+                  className="input text-xs"
+                >
+                  <option value="cash">Cash</option>
+                  <option value="bank_transfer">Bank Transfer</option>
+                  <option value="online">Online</option>
+                </select>
+              </div>
+              <div>
+                <label className="label">Month</label>
+                <select
+                  value={feeForm.month}
+                  onChange={(e) => setFeeForm({ ...feeForm, month: e.target.value })}
+                  className="input text-xs"
+                >
+                  {['January','February','March','April','May','June','July','August','September','October','November','December'].map(m => (
+                    <option key={m} value={m}>{m}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="label">Year</label>
+                <input
+                  type="number"
+                  value={feeForm.year}
+                  onChange={(e) => setFeeForm({ ...feeForm, year: e.target.value })}
+                  className="input text-xs"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="label">Remarks (Optional)</label>
+              <input
+                type="text"
+                value={feeForm.notes}
+                onChange={(e) => setFeeForm({ ...feeForm, notes: e.target.value })}
+                className="input text-xs"
+                placeholder="e.g. Paid at entrance desk"
+              />
+            </div>
+
+            <div className="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+              <button type="button" onClick={() => setFeeModalStudent(null)} className="btn-secondary text-xs">
+                Cancel
+              </button>
+              <button type="submit" disabled={collectingFee} className="btn-primary text-xs">
+                <Receipt className="w-4 h-4" />
+                {collectingFee ? 'Recording...' : 'Confirm Fee Payment'}
+              </button>
+            </div>
+          </form>
+        )}
+      </Modal>
     </div>
   );
 }

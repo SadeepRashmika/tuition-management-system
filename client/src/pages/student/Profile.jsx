@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import api from '../../api/axios';
 import toast from 'react-hot-toast';
 import { Lock, Save } from 'lucide-react';
+import StudentQRCard from '../../components/StudentQRCard';
 
 export default function StudentProfile() {
   const [profile, setProfile] = useState(null);
@@ -59,6 +60,17 @@ export default function StudentProfile() {
           </div>
         )}
       </div>
+
+      {profile && (
+        <StudentQRCard
+          regNo={profile.reg_no}
+          qrCode={profile.qr_code}
+          fullName={profile.full_name}
+          grade={profile.grade}
+          school={profile.school}
+          status={profile.status}
+        />
+      )}
 
       <div className="card">
         <h3 className="text-lg font-semibold text-gray-800 dark:text-white mb-4 flex items-center gap-2">

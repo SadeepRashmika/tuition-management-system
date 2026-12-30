@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
 import api from '../../api/axios';
 import { useAuth } from '../../context/AuthContext';
-import { StatCard, LoadingSpinner } from '../../components/UI';
-import { BookOpen, CalendarCheck, ClipboardList, PenTool, ArrowRight, Sparkles, Calendar, Clock, FileText } from 'lucide-react';
+import { StatCard, LoadingSpinner, Modal } from '../../components/UI';
+import StudentQRCard from '../../components/StudentQRCard';
+import { BookOpen, CalendarCheck, CreditCard, ArrowRight, Sparkles, Calendar, Clock, FileText, QrCode } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 export default function StudentDashboard() {
@@ -10,6 +11,7 @@ export default function StudentDashboard() {
   const [profile, setProfile] = useState(null);
   const [enrolled, setEnrolled] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [showQrModal, setShowQrModal] = useState(false);
 
   useEffect(() => {
     Promise.all([
@@ -52,7 +54,14 @@ export default function StudentDashboard() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => setShowQrModal(true)}
+              className="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs shadow-lg hover:scale-105 transition-transform inline-flex items-center gap-1.5"
+            >
+              <QrCode className="w-4 h-4" /> My QR Card
+            </button>
             <Link to="/student/materials" className="px-4 py-2.5 rounded-xl bg-white text-indigo-700 font-bold text-xs shadow-lg hover:scale-105 transition-transform inline-flex items-center gap-1.5">
               <FileText className="w-3.5 h-3.5" /> Study Materials
             </Link>
@@ -64,20 +73,30 @@ export default function StudentDashboard() {
       </div>
 
       {/* Quick Stat Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <Link to="/student/classes" className="block">
           <StatCard title="Enrolled Classes" value={approved.length} icon={BookOpen} color="blue" subtitle={pending.length > 0 ? `${pending.length} pending approval` : 'Active courses'} />
         </Link>
         <Link to="/student/attendance" className="block">
           <StatCard title="Attendance" value="View Log" icon={CalendarCheck} color="green" change="Live" subtitle="Check your daily records" />
         </Link>
-        <Link to="/student/assignments" className="block">
-          <StatCard title="Assignments" value="Open" icon={ClipboardList} color="purple" subtitle="Submit homework online" />
-        </Link>
-        <Link to="/student/exams" className="block">
-          <StatCard title="Online Exams" value="Active" icon={PenTool} color="orange" subtitle="Take MCQ evaluations" />
+        <Link to="/student/payments" className="block">
+          <StatCard title="Fee Payments" value="Receipts" icon={CreditCard} color="purple" subtitle="View payment history" />
         </Link>
       </div>
+
+      {/* Digital Attendance QR Card */}
+      {(profile?.reg_no || user?.username) && (
+        <StudentQRCard
+          regNo={profile?.reg_no || user?.username}
+          qrCode={profile?.qr_code}
+          fullName={profile?.full_name || user?.full_name}
+          grade={profile?.grade}
+          school={profile?.school}
+          status={profile?.status}
+          compact
+        />
+      )}
 
       {/* My Active Classes */}
       <div className="card">
@@ -119,6 +138,24 @@ export default function StudentDashboard() {
           </div>
         )}
       </div>
+
+      <Modal
+        isOpen={showQrModal}
+        onClose={() => setShowQrModal(false)}
+        title="My Digital Student QR Card"
+        subtitle="Show this QR code to your Card Marker or Teacher to mark your class card"
+        icon={QrCode}
+        size="md"
+      >
+        <StudentQRCard
+          regNo={profile?.reg_no || user?.username}
+          qrCode={profile?.qr_code}
+          fullName={profile?.full_name || user?.full_name}
+          grade={profile?.grade}
+          school={profile?.school}
+          status={profile?.status}
+        />
+      </Modal>
     </div>
   );
 }

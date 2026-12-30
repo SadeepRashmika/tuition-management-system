@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import api from '../../api/axios';
 import { useAuth } from '../../context/AuthContext';
 import { StatCard, LoadingSpinner, Modal, ConfirmDialog } from '../../components/UI';
-import { BookOpen, Users, CalendarCheck, Plus, Check, X, BellRing, ArrowRight, Edit3, Trash2, Calendar, Clock, MapPin, Sparkles, FileText } from 'lucide-react';
+import { BookOpen, Users, CalendarCheck, Plus, Check, X, BellRing, ArrowRight, Edit3, Trash2, Calendar, Clock, MapPin, Sparkles, FileText, QrCode } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 
@@ -152,7 +152,10 @@ export default function TeacherDashboard() {
             </p>
           </div>
 
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <Link to="/teacher/attendance?mode=qr" className="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs shadow-lg hover:scale-105 transition-transform inline-flex items-center gap-1.5">
+              <QrCode className="w-3.5 h-3.5" /> Scan QR Cards
+            </Link>
             <button onClick={handleOpenCreateModal} className="px-4 py-2.5 rounded-xl bg-white text-indigo-700 font-bold text-xs shadow-lg hover:scale-105 transition-transform inline-flex items-center gap-1.5">
               <Plus className="w-3.5 h-3.5" /> Create Class
             </button>

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import api from '../../api/axios';
 import { DataTable, Badge, Modal, ConfirmDialog, PageHeader } from '../../components/UI';
+import StudentQRCard from '../../components/StudentQRCard';
 import toast from 'react-hot-toast';
 import { 
   Check, 
@@ -17,7 +18,8 @@ import {
   BookOpen, 
   Calendar, 
   ShieldCheck,
-  User
+  User,
+  QrCode
 } from 'lucide-react';
 
 export default function SAStudents() {
@@ -150,9 +152,16 @@ export default function SAStudents() {
           <button 
             onClick={() => setSelectedStudent(r)} 
             className="p-1.5 rounded-lg text-slate-500 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 transition" 
-            title="View Details"
+            title="View Details & QR Card"
           >
             <Eye className="w-4 h-4" />
+          </button>
+          <button 
+            onClick={() => setSelectedStudent(r)} 
+            className="p-1.5 rounded-lg text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 transition" 
+            title="View Student QR Card"
+          >
+            <QrCode className="w-4 h-4" />
           </button>
           
           {r.status === 'pending' && (
@@ -337,6 +346,17 @@ export default function SAStudents() {
                 <p className="text-slate-700 dark:text-slate-300">{selectedStudent.address}</p>
               </div>
             )}
+
+            {/* Auto-Generated Student QR Card */}
+            <StudentQRCard
+              regNo={selectedStudent.reg_no}
+              qrCode={selectedStudent.qr_code}
+              fullName={selectedStudent.full_name}
+              grade={selectedStudent.grade}
+              school={selectedStudent.school}
+              status={selectedStudent.status}
+              compact
+            />
 
             {/* Modal Actions */}
             <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100 dark:border-slate-800">
