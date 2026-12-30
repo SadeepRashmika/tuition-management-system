@@ -229,7 +229,7 @@ const api = {
       return { data: { data: list } };
     }
     if (cleanUrl === '/announcements') {
-      const list = await getAnnouncements();
+      const list = await getAnnouncements(currentUser);
       return { data: { data: list } };
     }
     if (cleanUrl.startsWith('/work-plans/class/')) {
@@ -354,7 +354,7 @@ const api = {
       if (!['super_admin', 'owner', 'teacher'].includes(currentUser?.role)) {
         throw new Error('Only administrators or teachers can publish announcements.');
       }
-      await createAnnouncement(payload.title, payload.content, payload.targetRole, currentUser);
+      await createAnnouncement(payload, currentUser);
       return { data: { success: true, message: 'Announcement created!' } };
     }
 

@@ -29,6 +29,7 @@ export default function Header({ title, onMenuClick }) {
   const { user, logout, theme, updateTheme } = useAuth();
   const navigate = useNavigate();
   const [notifications, setNotifications] = useState([]);
+  const [enrolledClassIds, setEnrolledClassIds] = useState([]);
   const [showNotifications, setShowNotifications] = useState(false);
   const [showTheme, setShowTheme] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
@@ -56,6 +57,16 @@ export default function Header({ title, onMenuClick }) {
 
   useEffect(() => {
     fetchNotifications();
+    if (user?.role === 'student') {
+      api.get('/enrollments/my')
+        .then(res => {
+          const ids = (res.data.data || [])
+            .filter(e => e.status === 'approved')
+            .map(e => String(e.class_id));
+          setEnrolledClassIds(ids);
+        })
+        .catch(() => {});
+    }
     const interval = setInterval(fetchNotifications, 4000); // Poll every 4 seconds
 
     const handleClick = (e) => {
@@ -119,14 +130,25 @@ export default function Header({ title, onMenuClick }) {
     }
   };
 
-  // Filter notifications relevant for current user role
+  // Filter notifications relevant for current user role & enrolled classes
   const isRelevantForUser = (n) => {
     if (!user || !user.role) return true;
-    if (!n.target_role || n.target_role === 'all') return true;
-    if (Array.isArray(n.target_role)) {
-      return n.target_role.includes('all') || n.target_role.includes(user.role);
+    let roleMatch = true;
+    if (!n.target_role || n.target_role === 'all') {
+      roleMatch = true;
+    } else if (Array.isArray(n.target_role)) {
+      roleMatch = n.target_role.includes('all') || n.target_role.includes(user.role);
+    } else {
+      roleMatch = n.target_role === user.role;
     }
-    return n.target_role === user.role;
+    if (!roleMatch) return false;
+
+    if (user.role === 'student' && n.class_id) {
+      if (enrolledClassIds.includes(String(n.class_id))) return true;
+      if (Array.isArray(n.target_student_uids) && user.uid && n.target_student_uids.includes(String(user.uid))) return true;
+      return false;
+    }
+    return true;
   };
 
   // Intelligently map notification target links to current user's authorized role route

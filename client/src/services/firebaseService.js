@@ -1192,26 +1192,97 @@ export const markBestAnswer = async (answerId) => {
 // ==========================================
 // 12. ANNOUNCEMENTS & NOTIFICATIONS
 // ==========================================
-export const getAnnouncements = async () => {
+export const getAnnouncements = async (currentUser = null) => {
   const snap = await getDocs(collection(db, 'announcements'));
-  return sortByCreatedDesc(snap.docs.map(serializeDoc));
+  const all = sortByCreatedDesc(snap.docs.map(serializeDoc));
+
+  if (!currentUser || currentUser.role === 'super_admin' || currentUser.role === 'owner') {
+    return all;
+  }
+
+  if (currentUser.role === 'student') {
+    const myEnrollments = await getMyEnrollments(currentUser);
+    const enrolledClassIds = new Set(
+      myEnrollments
+        .filter(e => e.status === 'approved')
+        .map(e => String(e.class_id))
+    );
+    return all.filter(a => {
+      const roleAllowed = !a.target_role || a.target_role === 'all' || a.target_role === 'student';
+      if (!roleAllowed) return false;
+      if (a.class_id) {
+        return enrolledClassIds.has(String(a.class_id));
+      }
+      return true;
+    });
+  }
+
+  if (currentUser.role === 'teacher') {
+    const myClasses = await getClasses(currentUser);
+    const myClassIds = new Set(myClasses.map(c => String(c.id)));
+    return all.filter(a => {
+      if (currentUser.uid && a.author_uid === currentUser.uid) return true;
+      if (a.class_id) {
+        return myClassIds.has(String(a.class_id));
+      }
+      return !a.target_role || a.target_role === 'all' || a.target_role === 'teacher' || a.target_role === 'student';
+    });
+  }
+
+  return all.filter(a => !a.class_id && (!a.target_role || a.target_role === 'all'));
 };
 
-export const createAnnouncement = async (title, content, targetRole, user) => {
+export const createAnnouncement = async (payloadOrTitle, contentArg, targetRoleArg, userArg) => {
+  const isObj = typeof payloadOrTitle === 'object' && payloadOrTitle !== null;
+  const title = isObj ? payloadOrTitle.title : payloadOrTitle;
+  const content = isObj ? payloadOrTitle.content : contentArg;
+  const classId = isObj ? (payloadOrTitle.classId || payloadOrTitle.class_id || '') : '';
+  const requestedRole = isObj ? payloadOrTitle.targetRole : targetRoleArg;
+  const user = isObj ? contentArg : userArg;
+
+  let classInfo = null;
+  if (classId) {
+    const cSnap = await getDoc(doc(db, 'classes', String(classId)));
+    if (cSnap.exists()) {
+      classInfo = { id: cSnap.id, ...cSnap.data() };
+    }
+  }
+
+  const finalTargetRole = classId ? 'student' : (requestedRole || 'all');
+
+  let targetStudentIds = [];
+  let targetStudentUids = [];
+  if (classId) {
+    const classEnrollments = await getEnrollmentsByClass(classId);
+    const approved = classEnrollments.filter(e => e.status === 'approved');
+    targetStudentIds = approved.map(e => String(e.student_id)).filter(Boolean);
+    targetStudentUids = approved.map(e => String(e.student_uid)).filter(Boolean);
+  }
+
   const docRef = await addDoc(collection(db, 'announcements'), {
     title,
     content,
-    target_role: targetRole || 'all',
+    target_role: finalTargetRole,
+    class_id: classId ? String(classId) : '',
+    class_no: classInfo?.class_no || (isObj ? payloadOrTitle.classNo || '' : ''),
+    class_name: classInfo?.class_name || (isObj ? payloadOrTitle.className || '' : ''),
     author_name: user?.full_name || 'Admin',
+    author_uid: user?.uid || '',
     posted_at: new Date().toISOString(),
     created_at: serverTimestamp()
   });
 
   await createNotification({
-    title: 'New Announcement Published',
-    message: title,
+    title: classInfo ? `📢 ${classInfo.class_name}: ${title}` : `📢 ${title}`,
+    message: classInfo
+      ? `${user?.full_name || 'Teacher'} posted a notice for ${classInfo.class_name}.`
+      : content?.slice(0, 100) || title,
     link: '/announcements',
-    target_role: ['all']
+    target_role: classId ? ['student'] : [finalTargetRole],
+    class_id: classId ? String(classId) : '',
+    class_name: classInfo?.class_name || '',
+    target_student_ids: targetStudentIds,
+    target_student_uids: targetStudentUids
   });
 
   return docRef;
@@ -1226,7 +1297,16 @@ export const getNotifications = async () => {
   return sortByCreatedDesc(snap.docs.map(serializeDoc));
 };
 
-export const createNotification = async ({ title, message, link = '/', target_role = ['all'] }) => {
+export const createNotification = async ({
+  title,
+  message,
+  link = '/',
+  target_role = ['all'],
+  class_id = '',
+  class_name = '',
+  target_student_ids = [],
+  target_student_uids = []
+}) => {
   try {
     await addDoc(collection(db, 'notifications'), {
       title,
@@ -1235,6 +1315,9 @@ export const createNotification = async ({ title, message, link = '/', target_ro
       unread: true,
       link,
       target_role,
+      ...(class_id ? { class_id: String(class_id), class_name } : {}),
+      ...(target_student_ids.length ? { target_student_ids } : {}),
+      ...(target_student_uids.length ? { target_student_uids } : {}),
       created_at: serverTimestamp()
     });
   } catch {}
