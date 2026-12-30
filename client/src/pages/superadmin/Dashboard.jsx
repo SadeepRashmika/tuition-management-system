@@ -113,7 +113,10 @@ export default function SADashboard() {
                 <div className="min-w-0">
                   <p className="text-xs font-bold text-slate-900 dark:text-white truncate">{a.full_name}</p>
                   <p className="text-[11px] font-mono text-indigo-600 dark:text-indigo-400 truncate">{a.reg_no || a.student_id}</p>
-                  <p className="text-[10px] text-slate-500 truncate">{a.class_name}</p>
+                  <p className="text-[10px] text-slate-500 truncate">
+                    {a.class_name}
+                    {(a.marked_at || a.timestamp) ? ` • ${new Date(a.marked_at || a.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : ''}
+                  </p>
                 </div>
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-600 text-white shrink-0 inline-flex items-center gap-1">
                   {a.marked_via === 'qr' && <QrCode className="w-2.5 h-2.5" />}

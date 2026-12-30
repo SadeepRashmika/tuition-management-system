@@ -35,6 +35,7 @@ export default function TeacherAttendance() {
   const [students, setStudents] = useState([]);
   const [attendance, setAttendance] = useState({});
   const [markedViaMap, setMarkedViaMap] = useState({});
+  const [markedAtMap, setMarkedAtMap] = useState({});
   const [paidStudentMap, setPaidStudentMap] = useState({});
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState('');
@@ -89,14 +90,17 @@ export default function TeacherAttendance() {
 
       const map = {};
       const viaMap = {};
+      const timeMap = {};
       (attRes.data.data || []).forEach(a => {
         if (a.status === 'present') {
           map[a.student_id] = 'present';
           if (a.marked_via) viaMap[a.student_id] = a.marked_via;
+          if (a.marked_at || a.timestamp) timeMap[a.student_id] = a.marked_at || a.timestamp;
         }
       });
       setAttendance(map);
       setMarkedViaMap(viaMap);
+      setMarkedAtMap(timeMap);
 
       const now = new Date();
       const currentMonth = now.toLocaleString('en-US', { month: 'long' }).toLowerCase();
@@ -129,6 +133,7 @@ export default function TeacherAttendance() {
     const sid = enrollmentRow.student_id;
     setAttendance(prev => ({ ...prev, [sid]: 'present' }));
     setMarkedViaMap(prev => ({ ...prev, [sid]: prev[sid] || 'manual' }));
+    setMarkedAtMap(prev => ({ ...prev, [sid]: new Date().toISOString() }));
 
     try {
       await api.post('/attendance/bulk', {
@@ -247,6 +252,7 @@ export default function TeacherAttendance() {
         if (sid !== undefined) {
           setAttendance(prev => ({ ...prev, [sid]: 'present' }));
           setMarkedViaMap(prev => ({ ...prev, [sid]: 'qr' }));
+          setMarkedAtMap(prev => ({ ...prev, [sid]: data.attendance?.marked_at || new Date().toISOString() }));
         }
 
         if (soundEnabled) {
@@ -613,6 +619,11 @@ export default function TeacherAttendance() {
                         {via === 'qr' && isPresent && (
                           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
                             <QrCode className="w-3 h-3" /> QR Marked
+                          </span>
+                        )}
+                        {isPresent && markedAtMap[s.student_id] && (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                            {new Date(markedAtMap[s.student_id]).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                           </span>
                         )}
                         <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${

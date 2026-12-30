@@ -930,7 +930,13 @@ export const getAttendanceByClassAndDate = async (classId, date) => {
 export const getAttendanceByStudent = async (studentId) => {
   const q = query(collection(db, 'attendance'), where('student_id', '==', String(studentId)));
   const snap = await getDocs(q);
-  const records = snap.docs.map(serializeDoc).sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+  const records = snap.docs
+    .map(serializeDoc)
+    .sort((a, b) => {
+      const dateCmp = String(b.date || '').localeCompare(String(a.date || ''));
+      if (dateCmp !== 0) return dateCmp;
+      return String(b.marked_at || b.timestamp || '').localeCompare(String(a.marked_at || a.timestamp || ''));
+    });
 
   const summaryMap = {};
   records.forEach(r => {
