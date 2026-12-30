@@ -80,10 +80,10 @@ export default function RegisterPage() {
 
   if (registeredStudent) {
     return (
-      <div className="min-h-screen relative flex items-center justify-center p-4 bg-[#f1f5f9] dark:bg-[#060913] bg-digital-grid overflow-hidden">
+      <div className="min-h-screen relative flex items-center justify-center p-4 bg-[#f4f7f5] dark:bg-[#060b0a] bg-digital-grid overflow-hidden">
         <div className="absolute top-10 left-10 w-96 h-96 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none" />
         <div className="relative max-w-lg w-full bg-white/95 dark:bg-slate-900/95 backdrop-blur-2xl rounded-3xl shadow-2xl p-6 sm:p-8 text-center border border-slate-200/90 dark:border-slate-800 overflow-hidden space-y-5">
-          <div className="h-1.5 w-full bg-gradient-to-r from-emerald-500 via-teal-500 to-indigo-500 absolute top-0 left-0" />
+          <div className="h-1.5 w-full bg-gradient-to-r from-emerald-500 via-teal-500 to-amber-500 absolute top-0 left-0" />
           
           <div>
             <div className="w-14 h-14 rounded-2xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto mb-3 shadow-lg shadow-emerald-500/20">
@@ -120,20 +120,20 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="min-h-screen relative flex items-center justify-center p-4 sm:p-6 lg:p-8 bg-[#f1f5f9] dark:bg-[#060913] bg-digital-grid overflow-hidden">
+    <div className="min-h-screen relative flex items-center justify-center p-4 sm:p-6 lg:p-8 bg-[#f4f7f5] dark:bg-[#060b0a] bg-digital-grid overflow-hidden">
       {/* Dynamic Glowing Ambient Aurora Orbs */}
-      <div className="absolute top-10 right-10 w-96 h-96 bg-indigo-500/20 dark:bg-indigo-600/20 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-10 left-10 w-96 h-96 bg-violet-500/20 dark:bg-cyan-500/20 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute top-10 right-10 w-96 h-96 bg-emerald-500/20 dark:bg-emerald-600/20 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute bottom-10 left-10 w-96 h-96 bg-teal-500/20 dark:bg-amber-500/15 rounded-full blur-3xl pointer-events-none" />
 
-      <div className="relative max-w-2xl w-full bg-white/95 dark:bg-slate-900/90 backdrop-blur-2xl rounded-3xl shadow-2xl border border-slate-200/90 dark:border-slate-800 p-6 sm:p-10 overflow-hidden">
+      <div className="relative max-w-2xl w-full bg-white/95 dark:bg-slate-900/95 backdrop-blur-2xl rounded-3xl shadow-2xl border border-slate-200/90 dark:border-slate-800 p-6 sm:p-10 overflow-hidden">
         {/* Top Accent Gradient Line */}
-        <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-indigo-500 via-violet-500 to-cyan-500 animate-gradient" />
+        <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-emerald-500 via-teal-500 to-amber-500 animate-gradient" />
 
         {/* Top Navigation Row */}
         <div className="flex items-center justify-between pb-5 mb-5 border-b border-slate-100 dark:border-slate-800">
           <Link
             to="/"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition group py-1 px-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition group py-1 px-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800"
           >
             <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
             <span>Home</span>
@@ -150,7 +150,7 @@ export default function RegisterPage() {
             </button>
             <Link
               to="/login"
-              className="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline bg-indigo-50 dark:bg-indigo-950/60 px-3 py-1.5 rounded-xl border border-indigo-200/60 dark:border-indigo-900/50"
+              className="text-xs font-bold text-emerald-700 dark:text-emerald-300 hover:underline bg-emerald-50 dark:bg-emerald-950/60 px-3 py-1.5 rounded-xl border border-emerald-200/70 dark:border-emerald-900/50"
             >
               Portal Login →
             </Link>
@@ -159,7 +159,7 @@ export default function RegisterPage() {
 
         {/* Brand Header */}
         <div className="text-center mb-7">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-gradient-to-tr from-indigo-600 to-violet-600 text-white mb-2.5 shadow-lg shadow-indigo-600/30">
+          <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-500 text-white mb-2.5 shadow-lg shadow-emerald-600/30">
             <GraduationCap className="w-6 h-6" />
           </div>
           <h2 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
@@ -295,13 +295,13 @@ export default function RegisterPage() {
           </div>
 
           <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3">
-            <Link to="/login" className="text-xs font-semibold text-slate-500 hover:text-indigo-600 dark:hover:text-indigo-400">
+            <Link to="/login" className="text-xs font-semibold text-slate-500 hover:text-emerald-600 dark:hover:text-emerald-400">
               Already have an ID? Sign in here
             </Link>
             <button 
               type="submit" 
               disabled={loading} 
-              className="btn-primary py-2.5 px-6 text-xs font-bold w-full sm:w-auto shadow-md shadow-indigo-600/25"
+              className="btn-primary py-2.5 px-6 text-xs font-bold w-full sm:w-auto"
             >
               {loading ? 'Submitting Application...' : 'Submit Online Admission'}
             </button>

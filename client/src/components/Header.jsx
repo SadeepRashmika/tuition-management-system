@@ -39,10 +39,10 @@ export default function Header({ title, onMenuClick }) {
 
   const roleBadgeMap = {
     super_admin: { label: 'Super Admin', color: 'bg-amber-100 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300 border-amber-300/60' },
-    owner: { label: 'Institute Owner', color: 'bg-purple-100 dark:bg-purple-950/70 text-purple-700 dark:text-purple-300 border-purple-300/60' },
-    teacher: { label: 'Teacher', color: 'bg-indigo-100 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 border-indigo-300/60' },
+    owner: { label: 'Institute Owner', color: 'bg-teal-100 dark:bg-teal-950/70 text-teal-700 dark:text-teal-300 border-teal-300/60' },
+    teacher: { label: 'Teacher', color: 'bg-sky-100 dark:bg-sky-950/70 text-sky-700 dark:text-sky-300 border-sky-300/60' },
     student: { label: 'Student', color: 'bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border-emerald-300/60' },
-    card_marker: { label: 'Card Marker', color: 'bg-sky-100 dark:bg-sky-950/70 text-sky-700 dark:text-sky-300 border-sky-300/60' }
+    card_marker: { label: 'Card Marker', color: 'bg-orange-100 dark:bg-orange-950/70 text-orange-700 dark:text-orange-300 border-orange-300/60' }
   };
 
   const fetchNotifications = async () => {
@@ -194,7 +194,7 @@ export default function Header({ title, onMenuClick }) {
   return (
     <header className="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border-b border-slate-200/90 dark:border-slate-800 px-4 md:px-6 py-2.5 transition-colors">
       {/* Subtle bottom edge gradient shimmer */}
-      <div className="absolute bottom-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-indigo-500/30 dark:via-indigo-400/25 to-transparent pointer-events-none" />
+      <div className="absolute bottom-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-emerald-500/35 dark:via-emerald-400/25 to-transparent pointer-events-none" />
 
       <div className="flex items-center justify-between gap-3">
         {/* Left: Mobile Menu & Page Heading */}
@@ -208,12 +208,12 @@ export default function Header({ title, onMenuClick }) {
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-base md:text-lg font-black text-slate-900 dark:text-white tracking-tight">{title}</h1>
-              <span className="hidden sm:inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 border border-indigo-100 dark:border-indigo-900/50">
+              <span className="hidden sm:inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-900/50">
                 <Sparkles className="w-2.5 h-2.5" /> Portal
               </span>
             </div>
             <p className="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block font-medium">
-              Tuition Institute Operations & Academic Console
+              Tuition Institute Operations &amp; Academic Console
             </p>
           </div>
         </div>
@@ -224,9 +224,9 @@ export default function Header({ title, onMenuClick }) {
           <Link
             to="/"
             title="Visit Public Website"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 bg-slate-50/80 dark:bg-slate-800/80 hover:bg-white dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 hover:border-indigo-300 dark:hover:border-indigo-600 rounded-xl transition shadow-sm group"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 bg-slate-50/80 dark:bg-slate-800/80 hover:bg-white dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 hover:border-emerald-300 dark:hover:border-emerald-600 rounded-xl transition shadow-sm group"
           >
-            <Home className="w-3.5 h-3.5 text-indigo-500 group-hover:scale-110 transition-transform" />
+            <Home className="w-3.5 h-3.5 text-emerald-500 group-hover:scale-110 transition-transform" />
             <span className="hidden md:inline">Website</span>
           </Link>
 

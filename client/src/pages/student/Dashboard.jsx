@@ -99,10 +99,10 @@ export default function StudentDashboard() {
       {/* Top Hero: Greeting + Digital Student Pass */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
         {/* Welcome Hero */}
-        <div className="lg:col-span-8 relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 text-white p-6 sm:p-8 shadow-xl shadow-indigo-600/20 flex flex-col justify-between">
+        <div className="lg:col-span-8 relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-700 via-teal-700 to-slate-900 text-white p-6 sm:p-8 shadow-xl shadow-emerald-950/20 flex flex-col justify-between">
           <div className="absolute inset-0 bg-digital-grid opacity-20 pointer-events-none" />
-          <div className="absolute -right-12 -top-12 w-56 h-56 bg-white/15 rounded-full blur-3xl pointer-events-none" />
-          <div className="absolute -left-10 -bottom-14 w-48 h-48 bg-cyan-400/20 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute -right-12 -top-12 w-56 h-56 bg-emerald-400/20 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute -left-10 -bottom-14 w-48 h-48 bg-amber-400/15 rounded-full blur-3xl pointer-events-none" />
 
           <div className="relative space-y-3">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-[11px] font-bold uppercase tracking-wider">
@@ -114,7 +114,7 @@ export default function StudentDashboard() {
               Ready for today&apos;s classes?
             </h1>
 
-            <p className="text-xs sm:text-sm text-indigo-100/90 max-w-xl leading-relaxed">
+            <p className="text-xs sm:text-sm text-emerald-100/90 max-w-xl leading-relaxed">
               Access your study notes, check your attendance, track fee receipts, and ask questions from your teachers in one place.
             </p>
           </div>
@@ -141,7 +141,7 @@ export default function StudentDashboard() {
             <div className="flex items-center gap-2">
               <Link
                 to="/student/materials"
-                className="px-4 py-2 rounded-xl bg-white text-indigo-700 font-extrabold text-xs shadow-lg hover:scale-[1.03] transition inline-flex items-center gap-1.5"
+                className="px-4 py-2 rounded-xl bg-white text-emerald-800 font-extrabold text-xs shadow-lg hover:scale-[1.03] transition inline-flex items-center gap-1.5"
               >
                 <FileText className="w-3.5 h-3.5" /> Study Notes
               </Link>
@@ -157,10 +157,10 @@ export default function StudentDashboard() {
 
         {/* Digital Student ID Pass Card */}
         <div className="lg:col-span-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-5 sm:p-6 shadow-sm flex flex-col justify-between relative overflow-hidden">
-          <div className="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500" />
+          <div className="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-emerald-500 via-teal-500 to-amber-500" />
           <div className="flex items-start justify-between gap-2 pt-1">
             <div>
-              <span className="text-[10px] font-black uppercase tracking-widest text-indigo-600 dark:text-indigo-400">
+              <span className="text-[10px] font-black uppercase tracking-widest text-emerald-600 dark:text-emerald-400">
                 Digital Entry Pass
               </span>
               <h3 className="text-base font-black text-slate-900 dark:text-white mt-0.5">
@@ -170,7 +170,7 @@ export default function StudentDashboard() {
                 {regNo || 'Student ID'}
               </p>
             </div>
-            <div className="w-11 h-11 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center border border-indigo-200/70 dark:border-indigo-800/60 shrink-0">
+            <div className="w-11 h-11 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center border border-emerald-200/70 dark:border-emerald-800/60 shrink-0">
               <QrCode className="w-6 h-6" />
             </div>
           </div>
@@ -191,7 +191,7 @@ export default function StudentDashboard() {
           <button
             type="button"
             onClick={() => setShowQrModal(true)}
-            className="w-full py-2.5 px-4 rounded-2xl bg-slate-900 dark:bg-indigo-600 hover:bg-slate-800 dark:hover:bg-indigo-500 text-white font-bold text-xs shadow-md transition flex items-center justify-center gap-2"
+            className="w-full py-2.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs shadow-md transition flex items-center justify-center gap-2"
           >
             <QrCode className="w-4 h-4" /> Open QR Card for Scanning
           </button>

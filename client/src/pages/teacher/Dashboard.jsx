@@ -134,9 +134,9 @@ export default function TeacherDashboard() {
   return (
     <div className="space-y-6">
       {/* Teacher Studio Welcome Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-indigo-600 via-blue-600 to-violet-700 text-white p-6 sm:p-8 shadow-xl shadow-indigo-500/20">
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-teal-700 via-emerald-700 to-slate-900 text-white p-6 sm:p-8 shadow-xl shadow-emerald-950/15">
         <div className="absolute inset-0 bg-digital-grid opacity-20 pointer-events-none" />
-        <div className="absolute -right-10 -top-10 w-52 h-52 bg-white/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -right-10 -top-10 w-52 h-52 bg-emerald-400/15 rounded-full blur-3xl pointer-events-none" />
 
         <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
@@ -147,8 +147,8 @@ export default function TeacherDashboard() {
             <h2 className="text-2xl sm:text-3xl font-black tracking-tight">
               Welcome back, {user?.full_name || 'Lecturer'}!
             </h2>
-            <p className="text-indigo-100 text-xs sm:text-sm mt-1">
-              Manage your active tuition classes, approve student enrollments, and upload study materials in real time.
+            <p className="text-emerald-100/90 text-xs sm:text-sm mt-1">
+              Manage your active tuition classes, approve or directly add students, and upload study materials in real time.
             </p>
           </div>
 
@@ -156,7 +156,7 @@ export default function TeacherDashboard() {
             <Link to="/teacher/attendance?mode=qr" className="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs shadow-lg hover:scale-105 transition-transform inline-flex items-center gap-1.5">
               <QrCode className="w-3.5 h-3.5" /> Scan QR Cards
             </Link>
-            <button onClick={handleOpenCreateModal} className="px-4 py-2.5 rounded-xl bg-white text-indigo-700 font-bold text-xs shadow-lg hover:scale-105 transition-transform inline-flex items-center gap-1.5">
+            <button onClick={handleOpenCreateModal} className="px-4 py-2.5 rounded-xl bg-white text-emerald-800 font-bold text-xs shadow-lg hover:scale-105 transition-transform inline-flex items-center gap-1.5">
               <Plus className="w-3.5 h-3.5" /> Create Class
             </button>
             <Link to="/teacher/materials" className="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/25 text-white font-bold text-xs transition inline-flex items-center gap-1.5">
@@ -245,11 +245,11 @@ export default function TeacherDashboard() {
             {classes.map(c => (
               <div 
                 key={c.id} 
-                className="group relative p-4 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white/60 dark:bg-slate-850/60 hover:shadow-md transition-all duration-200 hover:border-indigo-300 dark:hover:border-indigo-800"
+                className="group relative p-4 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white/60 dark:bg-slate-850/60 hover:shadow-md transition-all duration-200 hover:border-emerald-300 dark:hover:border-emerald-800"
               >
                 {/* Top Class Number & Actions */}
                 <div className="flex items-start justify-between">
-                  <span className="text-xs font-mono font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 px-2 py-0.5 rounded-md">
+                  <span className="text-xs font-mono font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-md">
                     {c.class_no}
                   </span>
                   

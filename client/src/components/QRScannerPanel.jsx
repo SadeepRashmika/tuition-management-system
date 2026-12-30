@@ -162,11 +162,11 @@ export default function QRScannerPanel({
   };
 
   return (
-    <div className="rounded-2xl border border-indigo-200/80 dark:border-indigo-900/50 bg-gradient-to-br from-indigo-50/50 via-white to-violet-50/40 dark:from-slate-900 dark:via-slate-900 dark:to-indigo-950/30 p-4 sm:p-5 space-y-4">
+    <div className="rounded-3xl border border-emerald-200/80 dark:border-emerald-900/50 bg-gradient-to-br from-emerald-50/50 via-white to-teal-50/40 dark:from-slate-900 dark:via-slate-900 dark:to-emerald-950/30 p-4 sm:p-5 space-y-4">
       {/* Top Controls Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-md shadow-indigo-600/20">
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-600 text-white flex items-center justify-center shadow-md shadow-emerald-600/20">
             <ScanLine className="w-5 h-5" />
           </div>
           <div>
@@ -187,12 +187,12 @@ export default function QRScannerPanel({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         {/* Left: Camera Feed Box */}
         <div className="lg:col-span-6 space-y-2.5">
-          <div className="relative rounded-2xl overflow-hidden border-2 border-dashed border-indigo-200 dark:border-slate-700 bg-slate-950/95 min-h-[240px] flex flex-col items-center justify-center">
+          <div className="relative rounded-2xl overflow-hidden border-2 border-dashed border-emerald-200 dark:border-slate-700 bg-slate-950/95 min-h-[240px] flex flex-col items-center justify-center">
             <div id={readerElementId} className="w-full" />
 
             {!scanning && (
               <div className="p-6 text-center space-y-3">
-                <div className="w-14 h-14 rounded-2xl bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 flex items-center justify-center mx-auto">
+                <div className="w-14 h-14 rounded-2xl bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 flex items-center justify-center mx-auto">
                   <QrCode className="w-7 h-7" />
                 </div>
                 <div>
@@ -279,13 +279,13 @@ export default function QRScannerPanel({
         <div className="lg:col-span-6 space-y-3">
           <div className="p-4 rounded-2xl bg-white/80 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 space-y-3">
             <div className="flex items-center gap-2">
-              <Keyboard className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+              <Keyboard className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
               <h4 className="text-xs font-bold text-slate-800 dark:text-white">
                 USB Barcode/QR Scanner or Manual Student ID
               </h4>
             </div>
             <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-              Focus the box below when using a handheld USB QR scanner, or type a Student Reg No (e.g. <span className="font-mono font-bold text-indigo-600 dark:text-indigo-400">STU20241001</span>) and press Enter.
+              Focus the box below when using a handheld USB QR scanner, or type a Student Reg No (e.g. <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">STU20241001</span>) and press Enter.
             </p>
             <form onSubmit={handleManualSubmit} className="flex gap-2">
               <input
@@ -306,8 +306,8 @@ export default function QRScannerPanel({
             </form>
           </div>
 
-          <div className="p-3.5 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/50 text-[11px] text-slate-600 dark:text-slate-300 space-y-1">
-            <p className="font-bold text-indigo-700 dark:text-indigo-300">How QR Card Marking Works:</p>
+          <div className="p-3.5 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-100 dark:border-emerald-900/50 text-[11px] text-slate-600 dark:text-slate-300 space-y-1">
+            <p className="font-bold text-emerald-700 dark:text-emerald-300">How QR Card Marking Works:</p>
             <ul className="list-disc pl-4 space-y-0.5 text-[11px]">
               <li>Students automatically receive a unique QR Card upon registration.</li>
               <li>Scanning marks their attendance immediately and checks monthly fee status.</li>

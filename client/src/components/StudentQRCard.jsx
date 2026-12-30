@@ -53,8 +53,8 @@ export default function StudentQRCard({
 
       // Top gradient header
       const grad = ctx.createLinearGradient(0, 0, canvas.width, 150);
-      grad.addColorStop(0, '#4f46e5');
-      grad.addColorStop(1, '#7c3aed');
+      grad.addColorStop(0, '#059669');
+      grad.addColorStop(1, '#0d9488');
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, canvas.width, 150);
 
@@ -64,7 +64,7 @@ export default function StudentQRCard({
       ctx.textAlign = 'center';
       ctx.fillText('TUITIONPRO LMS', canvas.width / 2, 65);
       ctx.font = 'bold 16px sans-serif';
-      ctx.fillStyle = '#e0e7ff';
+      ctx.fillStyle = '#d1fae5';
       ctx.fillText('DIGITAL STUDENT ATTENDANCE QR CARD', canvas.width / 2, 105);
 
       // QR image box
@@ -85,7 +85,7 @@ export default function StudentQRCard({
       ctx.font = 'bold 28px sans-serif';
       ctx.fillText(fullName || 'Registered Student', canvas.width / 2, 610);
 
-      ctx.fillStyle = '#4f46e5';
+      ctx.fillStyle = '#059669';
       ctx.font = 'bold 26px monospace';
       ctx.fillText(regNo || '', canvas.width / 2, 655);
 
@@ -129,13 +129,13 @@ export default function StudentQRCard({
           <style>
             body { font-family: system-ui, -apple-system, sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; background: #f8fafc; }
             .card { width: 320px; background: #fff; border-radius: 20px; overflow: hidden; border: 2px solid #cbd5e1; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.08); }
-            .head { background: linear-gradient(135deg, #4f46e5, #7c3aed); color: #fff; padding: 18px 16px; }
+            .head { background: linear-gradient(135deg, #059669, #0d9488); color: #fff; padding: 18px 16px; }
             .head h1 { margin: 0; font-size: 18px; letter-spacing: 0.5px; }
             .head p { margin: 4px 0 0; font-size: 10px; opacity: 0.9; text-transform: uppercase; letter-spacing: 1px; }
             .body { padding: 20px; }
             .qr { width: 210px; height: 210px; border: 1px solid #e2e8f0; border-radius: 12px; padding: 6px; }
             .name { font-size: 17px; font-weight: 800; color: #0f172a; margin: 14px 0 4px; }
-            .reg { font-family: monospace; font-size: 16px; font-weight: 800; color: #4f46e5; margin: 0 0 6px; }
+            .reg { font-family: monospace; font-size: 16px; font-weight: 800; color: #059669; margin: 0 0 6px; }
             .sub { font-size: 12px; color: #64748b; margin: 0 0 12px; }
             .foot { font-size: 10px; color: #94a3b8; border-top: 1px dashed #e2e8f0; padding-top: 10px; }
           </style>
@@ -164,10 +164,10 @@ export default function StudentQRCard({
   if (!regNo) return null;
 
   return (
-    <div className={`rounded-2xl border border-indigo-200/80 dark:border-indigo-900/50 bg-gradient-to-br from-white via-indigo-50/30 to-violet-50/40 dark:from-slate-900 dark:via-slate-900 dark:to-indigo-950/30 overflow-hidden shadow-sm ${compact ? 'p-4' : 'p-5'}`}>
+    <div className={`rounded-3xl border border-emerald-200/80 dark:border-emerald-900/50 bg-gradient-to-br from-white via-emerald-50/35 to-teal-50/40 dark:from-slate-900 dark:via-slate-900 dark:to-emerald-950/30 overflow-hidden shadow-sm ${compact ? 'p-4' : 'p-5'}`}>
       <div className="flex items-center justify-between gap-2 mb-3">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-sm">
+          <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-600 text-white flex items-center justify-center shadow-sm">
             <QrCode className="w-4 h-4" />
           </div>
           <div className="text-left">
@@ -192,7 +192,7 @@ export default function StudentQRCard({
 
       <div className={`flex ${compact ? 'flex-row items-center gap-4' : 'flex-col sm:flex-row items-center gap-5'}`}>
         {/* High-contrast white QR frame so dark mode never breaks scanning */}
-        <div className="bg-white p-2.5 rounded-2xl border-2 border-indigo-100 shadow-md shrink-0">
+        <div className="bg-white p-2.5 rounded-2xl border-2 border-emerald-100 shadow-md shrink-0">
           {qrDataUrl ? (
             <img
               src={qrDataUrl}
@@ -212,9 +212,9 @@ export default function StudentQRCard({
               {fullName}
             </p>
           )}
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/70 border border-indigo-200/70 dark:border-indigo-800/60">
-            <ShieldCheck className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
-            <span className="font-mono text-xs font-black text-indigo-700 dark:text-indigo-300 tracking-wider">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-200/70 dark:border-emerald-800/60">
+            <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+            <span className="font-mono text-xs font-black text-emerald-700 dark:text-emerald-300 tracking-wider">
               {regNo}
             </span>
           </div>

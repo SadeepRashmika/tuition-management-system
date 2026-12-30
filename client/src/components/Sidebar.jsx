@@ -29,19 +29,19 @@ export default function Sidebar({ links, isOpen, onClose }) {
         <div className="flex items-center justify-between px-5 py-4.5 border-b border-slate-200/80 dark:border-slate-800/80">
           <div className="flex items-center gap-3">
             <div className="relative">
-              <div className="w-10 h-10 bg-gradient-to-tr from-indigo-600 via-violet-600 to-indigo-600 rounded-xl flex items-center justify-center shadow-md shadow-indigo-600/30">
+              <div className="w-10 h-10 bg-gradient-to-tr from-emerald-600 via-teal-600 to-emerald-500 rounded-xl flex items-center justify-center shadow-md shadow-emerald-600/30">
                 <GraduationCap className="w-5 h-5 text-white" />
               </div>
-              <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900" />
+              <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-400 ring-2 ring-white dark:ring-slate-900" />
             </div>
             <div>
               <div className="flex items-center gap-1.5">
                 <span className="text-base font-black text-slate-900 dark:text-white tracking-tight">TuitionPro</span>
-                <span className="px-1.5 py-0.5 bg-gradient-to-r from-indigo-600 to-violet-600 text-white text-[9px] font-black rounded-md shadow-sm">
+                <span className="px-1.5 py-0.5 bg-gradient-to-r from-emerald-600 to-teal-600 text-white text-[9px] font-black rounded-md shadow-sm">
                   LMS
                 </span>
               </div>
-              <p className="text-[11px] text-slate-400 dark:text-slate-500 font-medium">Enterprise Institute</p>
+              <p className="text-[11px] text-slate-400 dark:text-slate-500 font-medium">Smart Institute Suite</p>
             </div>
           </div>
 
@@ -77,14 +77,14 @@ export default function Sidebar({ links, isOpen, onClose }) {
         <div className="p-3 m-3 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-950/50 backdrop-blur-sm">
           <div className="flex items-center gap-3 mb-2.5">
             <div className="relative">
-              <div className="w-9 h-9 bg-gradient-to-tr from-indigo-600 to-violet-600 rounded-xl flex items-center justify-center text-white font-black text-xs shadow-sm shadow-indigo-600/30">
+              <div className="w-9 h-9 bg-gradient-to-tr from-emerald-600 to-teal-600 rounded-xl flex items-center justify-center text-white font-black text-xs shadow-sm shadow-emerald-600/30">
                 {user?.full_name?.charAt(0) || 'U'}
               </div>
               <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-500 border-2 border-white dark:border-slate-900 rounded-full" />
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-xs font-bold text-slate-900 dark:text-slate-100 truncate">{user?.full_name || 'Logged User'}</p>
-              <p className="text-[10px] text-indigo-600 dark:text-indigo-400 font-semibold truncate uppercase tracking-wider">
+              <p className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold truncate uppercase tracking-wider">
                 {roleBadge[user?.role] || user?.role}
               </p>
             </div>

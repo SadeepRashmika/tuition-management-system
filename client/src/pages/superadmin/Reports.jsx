@@ -96,7 +96,7 @@ export default function SAReports() {
             <h3 className="font-bold text-slate-900 dark:text-white text-base">Monthly Revenue Trend</h3>
             <p className="text-xs text-slate-400">Monthly fees distribution across active semesters</p>
           </div>
-          <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
+          <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
             Current Year
           </span>
         </div>
@@ -120,7 +120,7 @@ export default function SAReports() {
               />
               <Bar 
                 dataKey="amount" 
-                fill="#6366f1" 
+                fill="#059669" 
                 radius={[6, 6, 0, 0]} 
               />
             </BarChart>

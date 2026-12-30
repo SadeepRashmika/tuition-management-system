@@ -16,18 +16,18 @@ import {
 export function StatCard({ title, value, icon: Icon, color = 'blue', subtitle, change, onClick }) {
   const themes = {
     blue: {
-      bg: 'from-indigo-500/10 via-indigo-600/5 to-transparent dark:from-indigo-500/20 dark:via-indigo-900/10 dark:to-transparent',
-      iconBg: 'bg-gradient-to-tr from-indigo-600 to-blue-600 text-white shadow-indigo-500/25',
-      border: 'border-indigo-100/90 dark:border-indigo-900/40 hover:border-indigo-300 dark:hover:border-indigo-700/60',
-      glow: 'bg-indigo-500',
-      text: 'text-indigo-600 dark:text-indigo-400'
+      bg: 'from-teal-500/10 via-cyan-600/5 to-transparent dark:from-teal-500/20 dark:via-teal-900/10 dark:to-transparent',
+      iconBg: 'bg-gradient-to-tr from-teal-600 to-cyan-600 text-white shadow-teal-500/25',
+      border: 'border-teal-100/90 dark:border-teal-900/40 hover:border-teal-300 dark:hover:border-teal-700/60',
+      glow: 'bg-teal-500',
+      text: 'text-teal-600 dark:text-teal-400'
     },
     purple: {
-      bg: 'from-violet-500/10 via-purple-600/5 to-transparent dark:from-violet-500/20 dark:via-purple-900/10 dark:to-transparent',
-      iconBg: 'bg-gradient-to-tr from-violet-600 to-purple-600 text-white shadow-violet-500/25',
-      border: 'border-violet-100/90 dark:border-violet-900/40 hover:border-violet-300 dark:hover:border-violet-700/60',
-      glow: 'bg-violet-500',
-      text: 'text-violet-600 dark:text-violet-400'
+      bg: 'from-sky-500/10 via-cyan-600/5 to-transparent dark:from-sky-500/20 dark:via-sky-900/10 dark:to-transparent',
+      iconBg: 'bg-gradient-to-tr from-sky-600 to-cyan-600 text-white shadow-sky-500/25',
+      border: 'border-sky-100/90 dark:border-sky-900/40 hover:border-sky-300 dark:hover:border-sky-700/60',
+      glow: 'bg-sky-500',
+      text: 'text-sky-600 dark:text-sky-400'
     },
     green: {
       bg: 'from-emerald-500/10 via-emerald-600/5 to-transparent dark:from-emerald-500/20 dark:via-emerald-900/10 dark:to-transparent',
@@ -38,7 +38,7 @@ export function StatCard({ title, value, icon: Icon, color = 'blue', subtitle, c
     },
     orange: {
       bg: 'from-amber-500/10 via-amber-600/5 to-transparent dark:from-amber-500/20 dark:via-amber-900/10 dark:to-transparent',
-      iconBg: 'bg-gradient-to-tr from-amber-600 to-orange-600 text-white shadow-amber-500/25',
+      iconBg: 'bg-gradient-to-tr from-amber-500 to-orange-600 text-white shadow-amber-500/25',
       border: 'border-amber-100/90 dark:border-amber-900/40 hover:border-amber-300 dark:hover:border-amber-700/60',
       glow: 'bg-amber-500',
       text: 'text-amber-600 dark:text-amber-400'
@@ -91,14 +91,14 @@ export function StatCard({ title, value, icon: Icon, color = 'blue', subtitle, c
 /* ─── Standardized Cinematic Page Header ─── */
 export function PageHeader({ title, subtitle, icon: Icon, badge, actions, children }) {
   return (
-    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-white via-indigo-50/30 to-white dark:from-slate-900 dark:via-slate-850 dark:to-slate-900 border border-slate-200/90 dark:border-slate-800 p-5 md:p-6 shadow-sm">
+    <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-white via-emerald-50/40 to-white dark:from-slate-900 dark:via-slate-850 dark:to-slate-900 border border-slate-200/90 dark:border-slate-800 p-5 md:p-6 shadow-sm">
       {/* Subtle background glow */}
-      <div className="absolute top-0 right-0 w-64 h-32 bg-indigo-500/10 dark:bg-indigo-500/15 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute top-0 right-0 w-64 h-32 bg-emerald-500/10 dark:bg-emerald-500/15 rounded-full blur-3xl pointer-events-none" />
       
       <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-start sm:items-center gap-3.5">
           {Icon && (
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-lg shadow-indigo-600/20 flex-shrink-0">
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-600 flex items-center justify-center text-white shadow-lg shadow-emerald-600/25 flex-shrink-0">
               <Icon className="w-6 h-6" />
             </div>
           )}
@@ -106,7 +106,7 @@ export function PageHeader({ title, subtitle, icon: Icon, badge, actions, childr
             <div className="flex items-center gap-2.5 flex-wrap">
               <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">{title}</h1>
               {badge && (
-                <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/50">
+                <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/50">
                   {badge}
                 </span>
               )}
@@ -155,13 +155,13 @@ export function Modal({ isOpen, onClose, title, subtitle, icon: Icon, children, 
       {/* Modal Dialog */}
       <div className={`relative bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 w-full ${sizes[size]} max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200`}>
         {/* Accent top gradient line */}
-        <div className="h-1 w-full bg-gradient-to-r from-indigo-500 via-violet-500 to-indigo-500" />
+        <div className="h-1 w-full bg-gradient-to-r from-emerald-500 via-teal-500 to-amber-500" />
         
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4.5 border-b border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-850/60">
           <div className="flex items-center gap-3">
             {Icon && (
-              <div className="w-9 h-9 rounded-xl bg-indigo-100 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+              <div className="w-9 h-9 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
                 <Icon className="w-5 h-5" />
               </div>
             )}
@@ -190,9 +190,9 @@ export function LoadingSpinner({ text = 'Loading records...' }) {
   return (
     <div className="flex flex-col items-center justify-center py-16 gap-3.5">
       <div className="relative">
-        <div className="w-10 h-10 rounded-full border-2 border-indigo-100 dark:border-slate-800" />
-        <div className="w-10 h-10 rounded-full border-2 border-indigo-600 border-t-transparent animate-spin absolute top-0 left-0" />
-        <div className="w-4 h-4 rounded-full bg-indigo-500/20 absolute top-3 left-3 animate-ping" />
+        <div className="w-10 h-10 rounded-full border-2 border-emerald-100 dark:border-slate-800" />
+        <div className="w-10 h-10 rounded-full border-2 border-emerald-600 border-t-transparent animate-spin absolute top-0 left-0" />
+        <div className="w-4 h-4 rounded-full bg-emerald-500/20 absolute top-3 left-3 animate-ping" />
       </div>
       <p className="text-xs font-semibold text-slate-400 dark:text-slate-500 animate-pulse">{text}</p>
     </div>
@@ -203,8 +203,8 @@ export function LoadingSpinner({ text = 'Loading records...' }) {
 export function EmptyState({ icon: Icon = Inbox, title = 'No records found', description = 'There are no items matching your criteria at this moment.', actionText, onAction }) {
   return (
     <div className="flex flex-col items-center justify-center py-14 px-4 text-center">
-      <div className="w-16 h-16 rounded-3xl bg-gradient-to-tr from-indigo-50 to-violet-50 dark:from-slate-800 dark:to-slate-850 flex items-center justify-center mb-3.5 border border-indigo-100 dark:border-slate-700 shadow-sm">
-        <Icon className="w-8 h-8 text-indigo-500 dark:text-indigo-400" />
+      <div className="w-16 h-16 rounded-3xl bg-gradient-to-tr from-emerald-50 to-teal-50 dark:from-slate-800 dark:to-slate-850 flex items-center justify-center mb-3.5 border border-emerald-100 dark:border-slate-700 shadow-sm">
+        <Icon className="w-8 h-8 text-emerald-600 dark:text-emerald-400" />
       </div>
       <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200">{title}</h3>
       {description && <p className="text-xs text-slate-400 mt-1 max-w-sm leading-relaxed">{description}</p>}
@@ -360,7 +360,7 @@ export function DataTable({
           <div className="flex items-center gap-2.5 self-end sm:self-auto">
             {extraHeader}
             <div className="px-3 py-1.5 rounded-xl bg-slate-100/80 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/60 text-[11px] font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap">
-              Total: <span className="text-indigo-600 dark:text-indigo-400">{filtered.length}</span> {filtered.length === 1 ? 'entry' : 'entries'}
+              Total: <span className="text-emerald-600 dark:text-emerald-400">{filtered.length}</span> {filtered.length === 1 ? 'entry' : 'entries'}
             </div>
           </div>
         </div>
@@ -398,7 +398,7 @@ export function DataTable({
                 pageData.map((row, i) => (
                   <tr 
                     key={row.id || i} 
-                    className="hover:bg-indigo-50/40 dark:hover:bg-indigo-950/20 transition-colors group"
+                    className="hover:bg-emerald-50/40 dark:hover:bg-emerald-950/20 transition-colors group"
                   >
                     {columns.map(col => (
                       <td 
@@ -457,7 +457,7 @@ export function DataTable({
                     onClick={() => setPage(pNum)}
                     className={`min-w-[28px] h-7 px-2 rounded-lg text-xs font-bold transition ${
                       isActive 
-                        ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-600/30' 
+                        ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-md shadow-emerald-600/30' 
                         : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-transparent hover:border-slate-200 dark:hover:border-slate-700'
                     }`}
                   >

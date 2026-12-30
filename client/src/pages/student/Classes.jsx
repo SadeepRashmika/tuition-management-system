@@ -85,7 +85,7 @@ export default function StudentClasses() {
       <div className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-lg shadow-indigo-600/25 shrink-0">
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-600 text-white flex items-center justify-center shadow-lg shadow-emerald-600/25 shrink-0">
               <BookOpen className="w-6 h-6" />
             </div>
             <div>
@@ -104,7 +104,7 @@ export default function StudentClasses() {
               onClick={() => setTab('browse')}
               className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition ${
                 tab === 'browse'
-                  ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm'
+                  ? 'bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 shadow-sm'
                   : 'text-slate-600 dark:text-slate-300'
               }`}
             >
@@ -116,7 +116,7 @@ export default function StudentClasses() {
               onClick={() => setTab('my')}
               className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition ${
                 tab === 'my'
-                  ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm'
+                  ? 'bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 shadow-sm'
                   : 'text-slate-600 dark:text-slate-300'
               }`}
             >
@@ -153,22 +153,22 @@ export default function StudentClasses() {
               const enr = enrollmentByClassId[String(c.id)];
               const status = enr?.status;
               const accents = [
-                'from-indigo-500 to-violet-600',
                 'from-emerald-500 to-teal-600',
-                'from-sky-500 to-blue-600',
+                'from-teal-500 to-cyan-600',
+                'from-sky-500 to-teal-600',
                 'from-amber-500 to-orange-600'
               ];
 
               return (
                 <div
                   key={c.id}
-                  className="group rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 hover:border-indigo-300 dark:hover:border-indigo-700 hover:shadow-xl transition-all overflow-hidden flex flex-col justify-between"
+                  className="group rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 hover:border-emerald-400 dark:hover:border-emerald-700 hover:shadow-xl transition-all overflow-hidden flex flex-col justify-between"
                 >
                   <div>
                     <div className={`h-1.5 w-full bg-gradient-to-r ${accents[idx % accents.length]}`} />
                     <div className="p-5">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono text-[11px] font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 px-2.5 py-0.5 rounded-lg">
+                        <span className="font-mono text-[11px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-2.5 py-0.5 rounded-lg">
                           {c.class_no}
                         </span>
                         <span className="text-xs font-black text-slate-900 dark:text-white bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-xl">

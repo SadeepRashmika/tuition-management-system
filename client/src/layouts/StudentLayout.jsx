@@ -141,9 +141,9 @@ export default function StudentLayout() {
   const displayReg = profile?.reg_no || user?.username || '';
 
   return (
-    <div className="min-h-screen bg-[#f4f7fb] dark:bg-[#070b14] pb-20 md:pb-10">
+    <div className="min-h-screen bg-[#f4f7f5] dark:bg-[#060b0a] pb-20 md:pb-10">
       {/* Subtle Ambient Background Accents */}
-      <div className="fixed inset-x-0 top-0 h-72 bg-gradient-to-b from-indigo-500/[0.06] via-violet-500/[0.03] to-transparent dark:from-indigo-500/[0.12] dark:via-violet-500/[0.05] pointer-events-none" />
+      <div className="fixed inset-x-0 top-0 h-72 bg-gradient-to-b from-emerald-500/[0.06] via-teal-500/[0.03] to-transparent dark:from-emerald-500/[0.12] dark:via-teal-500/[0.05] pointer-events-none" />
 
       {/* Top App Header */}
       <header className="sticky top-0 z-40 bg-white/85 dark:bg-slate-900/85 backdrop-blur-2xl border-b border-slate-200/80 dark:border-slate-800/80">
@@ -151,7 +151,7 @@ export default function StudentLayout() {
           {/* Brand */}
           <div className="flex items-center gap-3">
             <Link to="/student" className="flex items-center gap-2.5 group">
-              <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-indigo-600 via-violet-600 to-fuchsia-600 text-white flex items-center justify-center shadow-lg shadow-indigo-600/25 group-hover:scale-105 transition-transform">
+              <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-emerald-600 via-teal-600 to-emerald-500 text-white flex items-center justify-center shadow-lg shadow-emerald-600/25 group-hover:scale-105 transition-transform">
                 <GraduationCap className="w-5 h-5" />
               </div>
               <div className="leading-tight">
@@ -159,7 +159,7 @@ export default function StudentLayout() {
                   <span className="font-black text-base tracking-tight text-slate-900 dark:text-white">
                     TuitionPro
                   </span>
-                  <span className="px-1.5 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-300 text-[10px] font-extrabold border border-indigo-200/60 dark:border-indigo-800/60">
+                  <span className="px-1.5 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 text-[10px] font-extrabold border border-emerald-200/70 dark:border-emerald-800/60">
                     STUDENT
                   </span>
                 </div>
@@ -182,7 +182,7 @@ export default function StudentLayout() {
                 className={({ isActive }) =>
                   `flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
                     isActive
-                      ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm'
+                      ? 'bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 shadow-sm'
                       : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-slate-700/50'
                   }`
                 }
@@ -199,7 +199,7 @@ export default function StudentLayout() {
             <button
               type="button"
               onClick={() => setShowQrModal(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-xs font-bold shadow-md shadow-indigo-600/25 active:scale-95 transition"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-bold shadow-md shadow-emerald-600/25 active:scale-95 transition"
               title="Open My QR Pass"
             >
               <QrCode className="w-4 h-4" />
@@ -421,7 +421,7 @@ export default function StudentLayout() {
                 end={end}
                 className={`flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-bold transition ${
                   active
-                    ? 'text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60'
+                    ? 'text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60'
                     : 'text-slate-500 dark:text-slate-400'
                 }`}
               >

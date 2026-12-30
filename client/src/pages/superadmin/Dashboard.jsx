@@ -27,10 +27,10 @@ export default function SADashboard() {
   return (
     <div className="space-y-6">
       {/* Executive Welcome Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-indigo-600 via-violet-600 to-indigo-700 text-white p-6 sm:p-8 shadow-xl shadow-indigo-500/20">
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-emerald-800 via-teal-800 to-slate-900 text-white p-6 sm:p-8 shadow-xl shadow-emerald-950/15">
         <div className="absolute inset-0 bg-digital-grid opacity-20 pointer-events-none" />
-        <div className="absolute -right-12 -top-12 w-56 h-56 bg-white/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -left-12 -bottom-12 w-48 h-48 bg-cyan-400/20 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -right-12 -top-12 w-56 h-56 bg-emerald-400/15 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -left-12 -bottom-12 w-48 h-48 bg-amber-400/15 rounded-full blur-3xl pointer-events-none" />
 
         <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
@@ -41,14 +41,14 @@ export default function SADashboard() {
             <h2 className="text-2xl sm:text-3xl font-black tracking-tight">
               Welcome back, {user?.full_name || 'Administrator'}!
             </h2>
-            <p className="text-indigo-100 text-xs sm:text-sm mt-1 max-w-xl">
+            <p className="text-emerald-100/90 text-xs sm:text-sm mt-1 max-w-xl">
               Monitor real-time student enrollments, revenue growth, teacher activity, and institute operations from one unified command center.
             </p>
           </div>
 
           <div className="flex items-center gap-2.5 shrink-0">
             {isOwner && (
-              <Link to="/owner/advertisements" className="px-4 py-2.5 rounded-xl bg-white text-indigo-700 font-bold text-xs shadow-lg hover:scale-105 transition-transform inline-flex items-center gap-1.5">
+              <Link to="/owner/advertisements" className="px-4 py-2.5 rounded-xl bg-white text-emerald-800 font-bold text-xs shadow-lg hover:scale-105 transition-transform inline-flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5" /> Manage Ads
               </Link>
             )}
@@ -79,19 +79,19 @@ export default function SADashboard() {
           <div className="flex items-center justify-between mb-5">
             <div>
               <h3 className="font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <TrendingUp className="w-4 h-4 text-indigo-600" /> Revenue & Growth Trend
+                <TrendingUp className="w-4 h-4 text-emerald-600" /> Revenue &amp; Growth Trend
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">6-month institute fee collection from Firestore</p>
             </div>
-            <span className="badge-blue text-[11px]">Live Firestore</span>
+            <span className="badge-green text-[11px]">Live Firestore</span>
           </div>
           <div className="h-60 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={revenueData} margin={{ top: 5, right: 10, left: -10, bottom: 0 }}>
                 <defs>
                   <linearGradient id="incomeGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#6366f1" stopOpacity={0.35} />
-                    <stop offset="95%" stopColor="#6366f1" stopOpacity={0} />
+                    <stop offset="5%" stopColor="#059669" stopOpacity={0.35} />
+                    <stop offset="95%" stopColor="#059669" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="#94a3b8" strokeOpacity={0.15} />
@@ -101,7 +101,7 @@ export default function SADashboard() {
                   contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 25px rgba(0,0,0,0.15)', fontSize: '12px' }}
                   formatter={(value) => [`Rs. ${Number(value).toLocaleString()}`, 'Revenue']}
                 />
-                <Area type="monotone" dataKey="income" stroke="#6366f1" strokeWidth={3} fillOpacity={1} fill="url(#incomeGrad)" />
+                <Area type="monotone" dataKey="income" stroke="#059669" strokeWidth={3} fillOpacity={1} fill="url(#incomeGrad)" />
               </AreaChart>
             </ResponsiveContainer>
           </div>
@@ -115,7 +115,7 @@ export default function SADashboard() {
                 <h3 className="font-bold text-slate-900 dark:text-white">Pending Registrations</h3>
                 <p className="text-xs text-slate-500">Awaiting verification</p>
               </div>
-              <Link to={`${basePath}/students`} className="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1">
+              <Link to={`${basePath}/students`} className="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-1">
                 View All <ArrowRight className="w-3 h-3" />
               </Link>
             </div>
@@ -128,7 +128,7 @@ export default function SADashboard() {
                 {stats?.recentPending?.map(s => (
                   <div key={s.id} className="py-3 flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-indigo-500 to-violet-500 text-white text-xs font-bold flex items-center justify-center shrink-0">
+                      <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-emerald-600 to-teal-500 text-white text-xs font-bold flex items-center justify-center shrink-0">
                         {s.full_name?.charAt(0) || 'S'}
                       </div>
                       <div className="min-w-0">
@@ -153,15 +153,15 @@ export default function SADashboard() {
         <h3 className="font-bold text-slate-900 dark:text-white mb-4">Quick Management Shortcuts</h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
           {[
-            { to: `${basePath}/students`, icon: Users, title: 'Manage Students', desc: 'Approvals & profiles', grad: 'from-indigo-500 to-blue-600' },
-            { to: `${basePath}/teachers`, icon: GraduationCap, title: 'Manage Teachers', desc: 'Accounts & subjects', grad: 'from-violet-500 to-purple-600' },
-            { to: `${basePath}/classes`, icon: BookOpen, title: 'Tuition Classes', desc: 'Schedules & fees', grad: 'from-emerald-500 to-teal-600' },
+            { to: `${basePath}/students`, icon: Users, title: 'Manage Students', desc: 'Approvals & profiles', grad: 'from-emerald-600 to-teal-600' },
+            { to: `${basePath}/teachers`, icon: GraduationCap, title: 'Manage Teachers', desc: 'Accounts & subjects', grad: 'from-sky-500 to-cyan-600' },
+            { to: `${basePath}/classes`, icon: BookOpen, title: 'Tuition Classes', desc: 'Schedules & fees', grad: 'from-teal-500 to-emerald-600' },
             { to: `${basePath}/payments`, icon: DollarSign, title: 'Fee Payments', desc: 'Receipts & income', grad: 'from-amber-500 to-orange-600' }
           ].map((item, idx) => (
             <Link
               key={idx}
               to={item.to}
-              className="group p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 hover:bg-white dark:hover:bg-slate-800 hover:border-indigo-300 dark:hover:border-indigo-700 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 flex items-center gap-3.5"
+              className="group p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 hover:bg-white dark:hover:bg-slate-800 hover:border-emerald-300 dark:hover:border-emerald-700 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 flex items-center gap-3.5"
             >
               <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${item.grad} text-white flex items-center justify-center shadow-md group-hover:scale-110 transition-transform shrink-0`}>
                 <item.icon className="w-5 h-5" />
