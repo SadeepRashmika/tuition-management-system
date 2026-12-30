@@ -1343,6 +1343,27 @@ export const getDashboardStats = async () => {
     .filter(a => a.date === today && a.status === 'present')
     .length;
 
+  // Build real 6-month revenue trend from Firestore payments
+  const monthFullNames = [
+    'January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December'
+  ];
+  const monthShortNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const revenueTrend = [];
+  for (let offset = 5; offset >= 0; offset--) {
+    const d = new Date(now.getFullYear(), now.getMonth() - offset, 1);
+    const mIdx = d.getMonth();
+    const yr = d.getFullYear();
+    const mName = monthFullNames[mIdx].toLowerCase();
+    const income = payments
+      .filter(p => String(p.month || '').toLowerCase() === mName && Number(p.year) === yr)
+      .reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
+    revenueTrend.push({
+      month: monthShortNames[mIdx],
+      income
+    });
+  }
+
   return {
     totalStudents: students.length,
     totalTeachers: teachers.length,
@@ -1350,6 +1371,7 @@ export const getDashboardStats = async () => {
     totalCardMarkers: markers.length,
     monthlyIncome,
     todayAttendance,
+    revenueTrend,
     recentPending: students.filter(s => s.status === 'pending')
   };
 };

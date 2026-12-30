@@ -6,15 +6,6 @@ import { Users, GraduationCap, BookOpen, UserCheck, DollarSign, CalendarCheck, A
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
 import { Link } from 'react-router-dom';
 
-const revenueData = [
-  { month: 'Jun', income: 98000, students: 310 },
-  { month: 'Jul', income: 112000, students: 345 },
-  { month: 'Aug', income: 121000, students: 380 },
-  { month: 'Sep', income: 129500, students: 420 },
-  { month: 'Oct', income: 138000, students: 465 },
-  { month: 'Nov', income: 145000, students: 500 },
-];
-
 export default function SADashboard() {
   const { user } = useAuth();
   const [stats, setStats] = useState(null);
@@ -29,6 +20,7 @@ export default function SADashboard() {
 
   if (loading) return <LoadingSpinner />;
 
+  const revenueData = stats?.revenueTrend || [];
   const isOwner = user?.role === 'owner';
   const basePath = isOwner ? '/owner' : '/superadmin';
 
@@ -69,16 +61,16 @@ export default function SADashboard() {
 
       {/* Primary KPI Row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard title="Total Students" value={stats?.totalStudents || 0} icon={Users} color="blue" change="+14%" subtitle="Active enrolled learners" />
+        <StatCard title="Total Students" value={stats?.totalStudents || 0} icon={Users} color="blue" subtitle="Registered learners" />
         <StatCard title="Total Teachers" value={stats?.totalTeachers || 0} icon={GraduationCap} color="purple" subtitle="Verified subject lecturers" />
-        <StatCard title="Active Classes" value={stats?.totalClasses || 0} icon={BookOpen} color="green" change="+2 new" subtitle="Theory & revision batches" />
-        <StatCard title="Card Markers" value={stats?.totalCardMarkers || 0} icon={UserCheck} color="orange" subtitle="Attendance staff online" />
+        <StatCard title="Active Classes" value={stats?.totalClasses || 0} icon={BookOpen} color="green" subtitle="Theory & revision batches" />
+        <StatCard title="Card Markers" value={stats?.totalCardMarkers || 0} icon={UserCheck} color="orange" subtitle="Attendance staff" />
       </div>
 
       {/* Financial & Attendance Highlights */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <StatCard title="Monthly Revenue" value={`Rs. ${Number(stats?.monthlyIncome || 0).toLocaleString()}`} icon={DollarSign} color="green" change="+18.4%" subtitle="Collected tuition fees this month" />
-        <StatCard title="Today's Attendance" value={stats?.todayAttendance || 0} icon={CalendarCheck} color="blue" change="Live" subtitle="Students checked in today" />
+        <StatCard title="Monthly Revenue" value={`Rs. ${Number(stats?.monthlyIncome || 0).toLocaleString()}`} icon={DollarSign} color="green" subtitle="Collected tuition fees this month" />
+        <StatCard title="Today's Attendance" value={stats?.todayAttendance || 0} icon={CalendarCheck} color="blue" subtitle="Students checked in today" />
       </div>
 
       {/* Interactive Analytics Chart + Pending Approvals */}
@@ -89,9 +81,9 @@ export default function SADashboard() {
               <h3 className="font-bold text-slate-900 dark:text-white flex items-center gap-2">
                 <TrendingUp className="w-4 h-4 text-indigo-600" /> Revenue & Growth Trend
               </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">6-month institute fee collection overview</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">6-month institute fee collection from Firestore</p>
             </div>
-            <span className="badge-green text-[11px]">+24% YoY</span>
+            <span className="badge-blue text-[11px]">Live Firestore</span>
           </div>
           <div className="h-60 w-full">
             <ResponsiveContainer width="100%" height="100%">

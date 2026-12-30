@@ -72,7 +72,6 @@ export default function SAReports() {
           icon={DollarSign} 
           color="green" 
           subtitle="Processed today"
-          change="+14.2%"
         />
         <StatCard 
           title="Current Month" 
@@ -80,7 +79,6 @@ export default function SAReports() {
           icon={TrendingUp} 
           color="blue" 
           subtitle="Gross monthly revenue"
-          change="+8.5%"
         />
         <StatCard 
           title="Annual Gross" 
