@@ -525,18 +525,18 @@ export const getClasses = async (teacherUser = null) => {
   if (!teacherUser || teacherUser.role !== 'teacher') {
     return all;
   }
-  const filtered = all.filter(
+  return all.filter(
     c => (teacherUser.uid && c.teacher_uid === teacherUser.uid) ||
          (teacherUser.username && String(c.teacher_code || '').toUpperCase() === String(teacherUser.username).toUpperCase()) ||
          (teacherUser.full_name && c.teacher_name === teacherUser.full_name)
   );
-  return filtered.length > 0 ? filtered : all;
 };
 
 export const createClass = async (classData, currentUser) => {
   const classNo = 'CLS' + new Date().getFullYear() + String(Math.floor(1000 + Math.random() * 9000));
   let teacherName = currentUser?.full_name || 'Teacher';
   let teacherUid = currentUser?.uid || '';
+  let teacherCode = currentUser?.role === 'teacher' ? (currentUser?.username || '') : '';
   let teacherId = classData.teacherId || '';
 
   if (teacherId) {
@@ -544,6 +544,7 @@ export const createClass = async (classData, currentUser) => {
     if (tSnap.exists()) {
       teacherName = tSnap.data().full_name || teacherName;
       teacherUid = tSnap.data().user_uid || teacherUid;
+      teacherCode = tSnap.data().teacher_id || teacherCode;
     }
   }
 
@@ -561,7 +562,7 @@ export const createClass = async (classData, currentUser) => {
     teacher_id: teacherId,
     teacher_name: teacherName,
     teacher_uid: teacherUid,
-    teacher_code: currentUser?.username || '',
+    teacher_code: teacherCode,
     is_active: true,
     created_at: serverTimestamp()
   });
@@ -1210,8 +1211,14 @@ export const getAnnouncements = async (currentUser = null) => {
     return all.filter(a => {
       const roleAllowed = !a.target_role || a.target_role === 'all' || a.target_role === 'student';
       if (!roleAllowed) return false;
+      if (Array.isArray(a.target_class_ids) && a.target_class_ids.length > 0) {
+        return a.target_class_ids.some(cid => enrolledClassIds.has(String(cid)));
+      }
       if (a.class_id) {
         return enrolledClassIds.has(String(a.class_id));
+      }
+      if (a.scope === 'teacher_all_classes') {
+        return false;
       }
       return true;
     });
@@ -1222,50 +1229,80 @@ export const getAnnouncements = async (currentUser = null) => {
     const myClassIds = new Set(myClasses.map(c => String(c.id)));
     return all.filter(a => {
       if (currentUser.uid && a.author_uid === currentUser.uid) return true;
+      if (Array.isArray(a.target_class_ids) && a.target_class_ids.length > 0) {
+        return a.target_class_ids.some(cid => myClassIds.has(String(cid)));
+      }
       if (a.class_id) {
         return myClassIds.has(String(a.class_id));
       }
-      return !a.target_role || a.target_role === 'all' || a.target_role === 'teacher' || a.target_role === 'student';
+      if (a.scope === 'teacher_all_classes') {
+        return false;
+      }
+      return !a.target_role || a.target_role === 'all' || a.target_role === 'teacher';
     });
   }
 
-  return all.filter(a => !a.class_id && (!a.target_role || a.target_role === 'all'));
+  return all.filter(a => !a.class_id && a.scope !== 'teacher_all_classes' && (!a.target_role || a.target_role === 'all'));
 };
 
 export const createAnnouncement = async (payloadOrTitle, contentArg, targetRoleArg, userArg) => {
   const isObj = typeof payloadOrTitle === 'object' && payloadOrTitle !== null;
   const title = isObj ? payloadOrTitle.title : payloadOrTitle;
   const content = isObj ? payloadOrTitle.content : contentArg;
-  const classId = isObj ? (payloadOrTitle.classId || payloadOrTitle.class_id || '') : '';
+  const rawClassId = isObj ? (payloadOrTitle.classId || payloadOrTitle.class_id || '') : '';
+  const classId = rawClassId === 'all_my' ? '' : rawClassId;
   const requestedRole = isObj ? payloadOrTitle.targetRole : targetRoleArg;
   const user = isObj ? contentArg : userArg;
+  const isTeacherAuthor = user?.role === 'teacher';
 
   let classInfo = null;
+  let targetClassIds = [];
+  let scope = 'institute';
+  let displayClassName = '';
+  let displayClassNo = '';
+
   if (classId) {
     const cSnap = await getDoc(doc(db, 'classes', String(classId)));
     if (cSnap.exists()) {
       classInfo = { id: cSnap.id, ...cSnap.data() };
     }
+    targetClassIds = [String(classId)];
+    scope = 'single_class';
+    displayClassName = classInfo?.class_name || (isObj ? payloadOrTitle.className || '' : '');
+    displayClassNo = classInfo?.class_no || (isObj ? payloadOrTitle.classNo || '' : '');
+  } else if (isTeacherAuthor) {
+    const myClasses = await getClasses(user);
+    if (myClasses.length === 0) {
+      throw new Error('You do not have any classes yet. Please create a class before sending an announcement.');
+    }
+    targetClassIds = myClasses.map(c => String(c.id));
+    scope = 'teacher_all_classes';
+    displayClassName = `All My Classes (${myClasses.length})`;
   }
 
-  const finalTargetRole = classId ? 'student' : (requestedRole || 'all');
+  const finalTargetRole = targetClassIds.length > 0 ? 'student' : (requestedRole || 'all');
 
   let targetStudentIds = [];
   let targetStudentUids = [];
-  if (classId) {
-    const classEnrollments = await getEnrollmentsByClass(classId);
-    const approved = classEnrollments.filter(e => e.status === 'approved');
-    targetStudentIds = approved.map(e => String(e.student_id)).filter(Boolean);
-    targetStudentUids = approved.map(e => String(e.student_uid)).filter(Boolean);
+  if (targetClassIds.length > 0) {
+    const allEnrollments = await getAllEnrollments();
+    const idSet = new Set(targetClassIds.map(String));
+    const approved = allEnrollments.filter(
+      e => idSet.has(String(e.class_id)) && e.status === 'approved'
+    );
+    targetStudentIds = [...new Set(approved.map(e => String(e.student_id)).filter(Boolean))];
+    targetStudentUids = [...new Set(approved.map(e => String(e.student_uid)).filter(Boolean))];
   }
 
   const docRef = await addDoc(collection(db, 'announcements'), {
     title,
     content,
     target_role: finalTargetRole,
+    scope,
     class_id: classId ? String(classId) : '',
-    class_no: classInfo?.class_no || (isObj ? payloadOrTitle.classNo || '' : ''),
-    class_name: classInfo?.class_name || (isObj ? payloadOrTitle.className || '' : ''),
+    class_no: displayClassNo,
+    class_name: displayClassName,
+    target_class_ids: targetClassIds,
     author_name: user?.full_name || 'Admin',
     author_uid: user?.uid || '',
     posted_at: new Date().toISOString(),
@@ -1273,14 +1310,21 @@ export const createAnnouncement = async (payloadOrTitle, contentArg, targetRoleA
   });
 
   await createNotification({
-    title: classInfo ? `📢 ${classInfo.class_name}: ${title}` : `📢 ${title}`,
+    title: classInfo
+      ? `📢 ${classInfo.class_name}: ${title}`
+      : scope === 'teacher_all_classes'
+        ? `📢 ${user?.full_name || 'Teacher'}: ${title}`
+        : `📢 ${title}`,
     message: classInfo
       ? `${user?.full_name || 'Teacher'} posted a notice for ${classInfo.class_name}.`
-      : content?.slice(0, 100) || title,
+      : scope === 'teacher_all_classes'
+        ? `${user?.full_name || 'Teacher'} posted a notice for all enrolled students in their classes.`
+        : content?.slice(0, 100) || title,
     link: '/announcements',
-    target_role: classId ? ['student'] : [finalTargetRole],
+    target_role: targetClassIds.length > 0 ? ['student'] : [finalTargetRole],
     class_id: classId ? String(classId) : '',
-    class_name: classInfo?.class_name || '',
+    class_name: displayClassName,
+    target_class_ids: targetClassIds,
     target_student_ids: targetStudentIds,
     target_student_uids: targetStudentUids
   });
@@ -1304,6 +1348,7 @@ export const createNotification = async ({
   target_role = ['all'],
   class_id = '',
   class_name = '',
+  target_class_ids = [],
   target_student_ids = [],
   target_student_uids = []
 }) => {
@@ -1316,6 +1361,7 @@ export const createNotification = async ({
       link,
       target_role,
       ...(class_id ? { class_id: String(class_id), class_name } : {}),
+      ...(target_class_ids.length ? { target_class_ids, class_name } : {}),
       ...(target_student_ids.length ? { target_student_ids } : {}),
       ...(target_student_uids.length ? { target_student_uids } : {}),
       created_at: serverTimestamp()

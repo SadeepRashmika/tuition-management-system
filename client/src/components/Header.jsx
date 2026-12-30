@@ -143,10 +143,17 @@ export default function Header({ title, onMenuClick }) {
     }
     if (!roleMatch) return false;
 
-    if (user.role === 'student' && n.class_id) {
-      if (enrolledClassIds.includes(String(n.class_id))) return true;
-      if (Array.isArray(n.target_student_uids) && user.uid && n.target_student_uids.includes(String(user.uid))) return true;
-      return false;
+    if (user.role === 'student') {
+      if (Array.isArray(n.target_class_ids) && n.target_class_ids.length > 0) {
+        if (n.target_class_ids.some(cid => enrolledClassIds.includes(String(cid)))) return true;
+        if (Array.isArray(n.target_student_uids) && user.uid && n.target_student_uids.includes(String(user.uid))) return true;
+        return false;
+      }
+      if (n.class_id) {
+        if (enrolledClassIds.includes(String(n.class_id))) return true;
+        if (Array.isArray(n.target_student_uids) && user.uid && n.target_student_uids.includes(String(user.uid))) return true;
+        return false;
+      }
     }
     return true;
   };

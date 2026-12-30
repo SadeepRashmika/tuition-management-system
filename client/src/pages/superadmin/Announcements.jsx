@@ -92,19 +92,21 @@ export default function SAAnnouncements() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!canManage) return;
-    if (isTeacher && !formData.classId && classes.length > 0) {
-      toast.error('Please select a class for this announcement');
+    if (isTeacher && classes.length === 0) {
+      toast.error('Please create a class first before sending an announcement');
       return;
     }
     try {
       await api.post('/announcements', {
         ...formData,
-        targetRole: formData.classId ? 'student' : formData.targetRole
+        targetRole: isTeacher || formData.classId ? 'student' : formData.targetRole
       });
       toast.success(
         formData.classId
           ? 'Announcement sent to enrolled students of the selected class!'
-          : 'Announcement published!'
+          : isTeacher
+            ? 'Announcement sent to students enrolled in all your classes!'
+            : 'Announcement published!'
       );
       setShowModal(false);
       setFormData({
@@ -135,8 +137,11 @@ export default function SAAnnouncements() {
     classFilter === 'all'
       ? announcements
       : classFilter === 'general'
-        ? announcements.filter(a => !a.class_id)
-        : announcements.filter(a => String(a.class_id) === String(classFilter));
+        ? announcements.filter(a => !a.class_id && a.scope !== 'teacher_all_classes')
+        : announcements.filter(
+            a => String(a.class_id) === String(classFilter) ||
+                 (Array.isArray(a.target_class_ids) && a.target_class_ids.some(cid => String(cid) === String(classFilter)))
+          );
 
   const columns = [
     {
@@ -160,33 +165,49 @@ export default function SAAnnouncements() {
     {
       key: 'class_name',
       label: 'Class',
-      className: 'min-w-[170px]',
-      render: (r) => (
-        r.class_name ? (
-          <div className="inline-flex flex-col gap-0.5 px-2.5 py-1 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200/70 dark:border-indigo-800/60">
-            <span className="inline-flex items-center gap-1 text-xs font-bold text-indigo-700 dark:text-indigo-300">
-              <BookOpen className="w-3 h-3 shrink-0" />
-              {r.class_name}
-            </span>
-            {r.class_no && (
-              <span className="font-mono text-[10px] text-indigo-500 dark:text-indigo-400">
-                {r.class_no} • Enrolled Students
+      className: 'min-w-[180px]',
+      render: (r) => {
+        if (r.class_id && r.class_name) {
+          return (
+            <div className="inline-flex flex-col gap-0.5 px-2.5 py-1 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200/70 dark:border-indigo-800/60">
+              <span className="inline-flex items-center gap-1 text-xs font-bold text-indigo-700 dark:text-indigo-300">
+                <BookOpen className="w-3 h-3 shrink-0" />
+                {r.class_name}
               </span>
-            )}
-          </div>
-        ) : (
+              {r.class_no && (
+                <span className="font-mono text-[10px] text-indigo-500 dark:text-indigo-400">
+                  {r.class_no} • Enrolled Students
+                </span>
+              )}
+            </div>
+          );
+        }
+        if (r.scope === 'teacher_all_classes' || (Array.isArray(r.target_class_ids) && r.target_class_ids.length > 0)) {
+          return (
+            <div className="inline-flex flex-col gap-0.5 px-2.5 py-1 rounded-xl bg-violet-50 dark:bg-violet-950/60 border border-violet-200/70 dark:border-violet-800/60">
+              <span className="inline-flex items-center gap-1 text-xs font-bold text-violet-700 dark:text-violet-300">
+                <BookOpen className="w-3 h-3 shrink-0" />
+                All Classes ({r.author_name || 'Teacher'})
+              </span>
+              <span className="text-[10px] text-violet-500 dark:text-violet-400">
+                {r.target_class_ids?.length || ''} Teacher Classes • Enrolled Only
+              </span>
+            </div>
+          );
+        }
+        return (
           <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-semibold">
-            <Globe className="w-3 h-3 text-slate-400" /> All Classes
+            <Globe className="w-3 h-3 text-slate-400" /> Institute-wide
           </span>
-        )
-      )
+        );
+      }
     },
     {
       key: 'target_role',
       label: 'Audience',
       className: 'whitespace-nowrap',
       render: (r) => (
-        <Badge status={r.class_id ? 'enrolled' : (r.target_role || 'all')} />
+        <Badge status={(r.class_id || r.scope === 'teacher_all_classes') ? 'enrolled' : (r.target_role || 'all')} />
       )
     },
     {
@@ -305,37 +326,41 @@ export default function SAAnnouncements() {
                   {isTeacher ? 'Select Target Class *' : 'Target Class (Optional)'}
                 </label>
                 <select
-                  required={isTeacher && classes.length > 0}
                   value={formData.classId}
                   onChange={(e) => {
                     const val = e.target.value;
                     setFormData({
                       ...formData,
                       classId: val,
-                      targetRole: val ? 'student' : (isTeacher ? 'student' : 'all')
+                      targetRole: (val || isTeacher) ? 'student' : 'all'
                     });
                   }}
                   className="input text-xs"
                 >
                   {!isTeacher && <option value="">All Classes (Institute-wide)</option>}
-                  {isTeacher && classes.length === 0 && <option value="">All My Students</option>}
                   {classes.map(c => (
                     <option key={c.id} value={c.id}>
                       {c.class_no ? `${c.class_no} — ` : ''}{c.class_name}
                     </option>
                   ))}
-                  {isTeacher && classes.length > 0 && (
-                    <option value="">All Classes (General Notice)</option>
+                  {isTeacher && (
+                    <option value="">
+                      All My Classes ({classes.length}) — My Enrolled Students Only
+                    </option>
                   )}
                 </select>
-                {formData.classId && (
+                {formData.classId ? (
                   <p className="text-[11px] text-indigo-600 dark:text-indigo-400 font-semibold mt-1">
                     Only students with approved enrollment in this class will see this announcement.
                   </p>
-                )}
+                ) : isTeacher ? (
+                  <p className="text-[11px] text-violet-600 dark:text-violet-400 font-semibold mt-1">
+                    Only students enrolled in YOUR classes will see this (not other teachers&apos; students).
+                  </p>
+                ) : null}
               </div>
 
-              {!formData.classId && (
+              {!formData.classId && !isTeacher && (
                 <div>
                   <label className="label">Audience</label>
                   <select
@@ -345,7 +370,7 @@ export default function SAAnnouncements() {
                   >
                     <option value="all">Everyone</option>
                     <option value="student">Students Only</option>
-                    {!isTeacher && <option value="teacher">Teachers Only</option>}
+                    <option value="teacher">Teachers Only</option>
                   </select>
                 </div>
               )}
