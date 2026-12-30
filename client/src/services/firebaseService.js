@@ -1147,6 +1147,7 @@ export const postQuestion = async (classId, title, body, user) => {
     title,
     body,
     author_name: user?.full_name || 'Student',
+    author_role: user?.role || 'student',
     author_uid: user?.uid || '',
     answers: [],
     created_at: serverTimestamp()

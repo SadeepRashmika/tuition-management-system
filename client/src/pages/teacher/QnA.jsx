@@ -54,11 +54,16 @@ export default function TeacherQnA() {
     }
   };
 
+  const formatRoleLabel = (role) => {
+    if (!role) return 'student';
+    return role.replace('_', ' ');
+  };
+
   return (
     <div className="space-y-4">
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <h2 className="text-xl font-bold text-gray-800 dark:text-white">Class Discussions & Q&A</h2>
-        <select value={selectedClass} onChange={(e) => setSelectedClass(e.target.value)} className="input max-w-xs">
+        <select value={selectedClass} onChange={(e) => setSelectedClass(e.target.value)} className="input w-auto min-w-[200px]">
           {classes.map(c => <option key={c.id} value={c.id}>{c.class_name}</option>)}
         </select>
       </div>
@@ -67,14 +72,22 @@ export default function TeacherQnA() {
         {questions.length === 0 ? (
           <div className="card text-center py-8 text-gray-500">No questions asked yet for this class.</div>
         ) : (
-          questions.map(q => (
+          questions.map(q => {
+            const qRole = formatRoleLabel(q.author_role);
+            return (
             <div key={q.id} className="card space-y-3">
-              <div className="flex items-start justify-between">
+              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
                 <div>
                   <h4 className="font-semibold text-gray-800 dark:text-white">{q.title}</h4>
                   <p className="text-sm text-gray-600 dark:text-gray-300 mt-1">{q.body}</p>
                 </div>
-                <span className="text-xs text-gray-400">Asked by {q.author_name}</span>
+                <span className={`inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full shrink-0 ${
+                  qRole === 'teacher'
+                    ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/60'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/70 dark:border-slate-700'
+                }`}>
+                  Asked by {q.author_name} ({qRole})
+                </span>
               </div>
 
               {/* Answers */}
@@ -82,7 +95,7 @@ export default function TeacherQnA() {
                 {q.answers?.map(a => (
                   <div key={a.id} className="p-2 rounded-lg bg-gray-50 dark:bg-gray-700/50 flex items-start justify-between">
                     <div>
-                      <p className="text-xs font-semibold text-primary-600">{a.author_name} ({a.author_role})</p>
+                      <p className="text-xs font-semibold text-primary-600">{a.author_name} ({formatRoleLabel(a.author_role)})</p>
                       <p className="text-sm text-gray-700 dark:text-gray-200 mt-0.5">{a.answer}</p>
                     </div>
                     {a.is_best_answer ? (
@@ -107,12 +120,13 @@ export default function TeacherQnA() {
                   onChange={(e) => setReplyText({ ...replyText, [q.id]: e.target.value })}
                   className="input text-xs"
                 />
-                <button onClick={() => handleAnswer(q.id)} className="btn-primary text-xs flex items-center gap-1 px-3">
+                <button onClick={() => handleAnswer(q.id)} className="btn-primary text-xs flex items-center gap-1 px-3 whitespace-nowrap shrink-0">
                   <Send className="w-3 h-3" /> Reply
                 </button>
               </div>
             </div>
-          ))
+          );
+          })
         )}
       </div>
     </div>
