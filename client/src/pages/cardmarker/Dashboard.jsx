@@ -8,11 +8,18 @@ import { Link } from 'react-router-dom';
 export default function CMDashboard() {
   const { user } = useAuth();
   const [classes, setClasses] = useState([]);
+  const [todayCount, setTodayCount] = useState(0);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    api.get('/classes')
-      .then(res => setClasses(res.data.data || []))
+    Promise.all([
+      api.get('/classes'),
+      api.get('/reports/dashboard/stats')
+    ])
+      .then(([resC, resS]) => {
+        setClasses(resC.data.data || []);
+        setTodayCount(resS.data?.data?.todayAttendance || 0);
+      })
       .catch(console.error)
       .finally(() => setLoading(false));
   }, []);
@@ -45,7 +52,7 @@ export default function CMDashboard() {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <StatCard title="Total Classes" value={classes.length} icon={BookOpen} color="blue" subtitle="Available for attendance" />
-        <StatCard title="Attendance Module" value="Ready" icon={CalendarCheck} color="green" change="Live" subtitle="Instant check-in enabled" />
+        <StatCard title="Today's Attendance" value={todayCount} icon={CalendarCheck} color="green" change="Live" subtitle="Students marked Present today" />
       </div>
 
       <div className="card">

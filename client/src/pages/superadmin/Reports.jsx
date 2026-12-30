@@ -9,7 +9,6 @@ import {
   Users, 
   Award, 
   CheckCircle2, 
-  XCircle,
   Download
 } from 'lucide-react';
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
@@ -96,7 +95,7 @@ export default function SAReports() {
             <h3 className="font-bold text-slate-900 dark:text-white text-base">Monthly Revenue Trend</h3>
             <p className="text-xs text-slate-400">Monthly fees distribution across active semesters</p>
           </div>
-          <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+          <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
             Current Year
           </span>
         </div>
@@ -120,7 +119,7 @@ export default function SAReports() {
               />
               <Bar 
                 dataKey="amount" 
-                fill="#059669" 
+                fill="#6366f1" 
                 radius={[6, 6, 0, 0]} 
               />
             </BarChart>
@@ -146,17 +145,12 @@ export default function SAReports() {
               <tr>
                 <th className="px-4 py-3">Batch Code</th>
                 <th className="px-4 py-3">Class Title</th>
-                <th className="px-4 py-3 text-center">Total Scans</th>
-                <th className="px-4 py-3 text-center text-emerald-600 dark:text-emerald-400">Present</th>
-                <th className="px-4 py-3 text-center text-rose-600 dark:text-rose-400">Absent</th>
-                <th className="px-4 py-3 text-right">Attendance Rate</th>
+                <th className="px-4 py-3 text-center">Today&apos;s Present</th>
+                <th className="px-4 py-3 text-center text-emerald-600 dark:text-emerald-400">Total Present Scans</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 font-medium">
               {attendance.map((a, i) => {
-                const total = Number(a.total_records) || 0;
-                const present = Number(a.present) || 0;
-                const rate = total > 0 ? Math.round((present / total) * 100) : 0;
                 return (
                   <tr key={i} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
                     <td className="px-4 py-3 font-mono font-bold text-indigo-600 dark:text-indigo-400">
@@ -165,28 +159,12 @@ export default function SAReports() {
                     <td className="px-4 py-3 font-bold text-slate-800 dark:text-slate-200">
                       {a.class_name}
                     </td>
-                    <td className="px-4 py-3 text-center font-bold text-slate-700 dark:text-slate-300">
-                      {a.total_records}
+                    <td className="px-4 py-3 text-center font-bold text-indigo-600 dark:text-indigo-400">
+                      {a.today_present || 0}
                     </td>
                     <td className="px-4 py-3 text-center">
-                      <span className="inline-flex items-center gap-1 font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 px-2 py-0.5 rounded-md">
+                      <span className="inline-flex items-center gap-1 font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 px-2.5 py-0.5 rounded-md">
                         <CheckCircle2 className="w-3 h-3" /> {a.present}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-center">
-                      <span className="inline-flex items-center gap-1 font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/50 px-2 py-0.5 rounded-md">
-                        <XCircle className="w-3 h-3" /> {a.absent}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      <span className={`inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
-                        rate >= 80 
-                          ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300'
-                          : rate >= 60 
-                            ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300'
-                            : 'bg-rose-100 text-rose-800 dark:bg-rose-950/70 dark:text-rose-300'
-                      }`}>
-                        {rate}% Attendance
                       </span>
                     </td>
                   </tr>

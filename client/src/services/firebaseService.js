@@ -20,7 +20,7 @@ import {
   sendPasswordResetEmail
 } from 'firebase/auth';
 import { auth, db, storage, getSecondaryAuth } from '../firebase/config';
-import { buildStudentQrCode, parseStudentQrPayload } from '../utils/qrHelper';
+import { buildStudentQrCode, parseStudentQrPayload, getLocalDateString } from '../utils/qrHelper';
 
 function sortByCreatedDesc(items) {
   return [...items].sort((a, b) => {
@@ -813,6 +813,8 @@ export const markAttendanceBulk = async (classId, date, records, currentUser = n
       class_no: cls?.class_no || '',
       class_name: cls?.class_name || '',
       student_id: String(r.studentId),
+      ...(r.full_name ? { full_name: r.full_name } : {}),
+      ...(r.reg_no ? { reg_no: r.reg_no } : {}),
       date,
       status: 'present',
       marked_via: r.marked_via || 'manual',
@@ -952,7 +954,7 @@ export const getAttendanceByStudent = async (studentId) => {
 // ==========================================
 export const recordPayment = async (data, currentUser = null) => {
   const receiptNo = 'RCP' + Date.now().toString().slice(-8);
-  const today = new Date().toISOString().split('T')[0];
+  const today = getLocalDateString();
 
   let student = null;
   if (data.studentId) {
@@ -993,7 +995,13 @@ export const recordPayment = async (data, currentUser = null) => {
     await markAttendanceBulk(
       paymentDoc.class_id,
       data.attendanceDate || today,
-      [{ studentId: paymentDoc.student_id, status: 'present', marked_via: data.markedVia || 'payment' }],
+      [{
+        studentId: paymentDoc.student_id,
+        full_name: paymentDoc.student_name,
+        reg_no: paymentDoc.reg_no,
+        status: 'present',
+        marked_via: data.markedVia || 'payment'
+      }],
       currentUser
     );
   }
@@ -1329,7 +1337,7 @@ export const getDashboardStats = async () => {
     getDocs(collection(db, 'attendance'))
   ]);
 
-  const today = new Date().toISOString().split('T')[0];
+  const today = getLocalDateString();
   const now = new Date();
   const currentMonth = now.toLocaleString('en-US', { month: 'long' }).toLowerCase();
   const currentYear = now.getFullYear();
@@ -1338,10 +1346,21 @@ export const getDashboardStats = async () => {
     .filter(p => String(p.month || '').toLowerCase() === currentMonth && Number(p.year) === currentYear)
     .reduce((acc, p) => acc + (Number(p.amount) || 0), 0);
 
-  const todayAttendance = attendanceSnap.docs
-    .map(d => d.data())
+  const studentById = new Map(students.map(s => [String(s.id), s]));
+  const todayAttendanceList = attendanceSnap.docs
+    .map(d => serializeDoc(d))
     .filter(a => a.date === today && a.status === 'present')
-    .length;
+    .map(a => {
+      const stu = studentById.get(String(a.student_id));
+      return {
+        ...a,
+        full_name: a.full_name || stu?.full_name || 'Student',
+        reg_no: a.reg_no || stu?.reg_no || ''
+      };
+    })
+    .sort((a, b) => String(b.marked_at || '').localeCompare(String(a.marked_at || '')));
+
+  const todayAttendance = todayAttendanceList.length;
 
   // Build real 6-month revenue trend from Firestore payments
   const monthFullNames = [
@@ -1371,6 +1390,7 @@ export const getDashboardStats = async () => {
     totalCardMarkers: markers.length,
     monthlyIncome,
     todayAttendance,
+    todayAttendanceList: todayAttendanceList.slice(0, 8),
     revenueTrend,
     recentPending: students.filter(s => s.status === 'pending')
   };
@@ -1378,7 +1398,7 @@ export const getDashboardStats = async () => {
 
 export const getFinancialReport = async () => {
   const payments = await getPayments();
-  const today = new Date().toISOString().split('T')[0];
+  const today = getLocalDateString();
   const now = new Date();
   const currentMonth = now.toLocaleString('en-US', { month: 'long' }).toLowerCase();
   const currentYear = now.getFullYear();
@@ -1417,15 +1437,16 @@ export const getAttendanceSummaryReport = async () => {
   ]);
   const allAtt = attSnap.docs.map(d => d.data());
 
+  const today = getLocalDateString();
   return classes.map(cls => {
-    const recs = allAtt.filter(a => String(a.class_id) === String(cls.id));
-    const present = recs.filter(r => r.status === 'present').length;
+    const recs = allAtt.filter(a => String(a.class_id) === String(cls.id) && a.status === 'present');
+    const todayPresent = recs.filter(r => r.date === today).length;
     return {
       class_no: cls.class_no,
       class_name: cls.class_name,
       total_records: recs.length,
-      present,
-      absent: 0
+      present: recs.length,
+      today_present: todayPresent
     };
   });
 };

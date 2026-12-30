@@ -18,11 +18,11 @@ import {
   ScanLine,
   UserCheck,
   Receipt,
-  RotateCcw
+  X
 } from 'lucide-react';
 import { PageHeader, LoadingSpinner, Modal } from '../../components/UI';
 import QRScannerPanel from '../../components/QRScannerPanel';
-import { playScanBeep } from '../../utils/qrHelper';
+import { playScanBeep, getLocalDateString } from '../../utils/qrHelper';
 
 export default function TeacherAttendance() {
   const { user } = useAuth();
@@ -31,7 +31,7 @@ export default function TeacherAttendance() {
 
   const [classes, setClasses] = useState([]);
   const [selectedClass, setSelectedClass] = useState('');
-  const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
+  const [date, setDate] = useState(() => getLocalDateString());
   const [students, setStudents] = useState([]);
   const [attendance, setAttendance] = useState({});
   const [markedViaMap, setMarkedViaMap] = useState({});
@@ -125,51 +125,87 @@ export default function TeacherAttendance() {
     loadData();
   }, [loadData]);
 
-  const togglePresent = async (enrollmentRow) => {
+  const markStudentPresent = async (enrollmentRow) => {
     const sid = enrollmentRow.student_id;
-    const isCurrentlyPresent = attendance[sid] === 'present';
-    const nextStatus = isCurrentlyPresent ? '' : 'present';
-
-    setAttendance(prev => {
-      const copy = { ...prev };
-      if (nextStatus) copy[sid] = 'present';
-      else delete copy[sid];
-      return copy;
-    });
-    setMarkedViaMap(prev => ({ ...prev, [sid]: nextStatus ? 'manual' : '' }));
+    setAttendance(prev => ({ ...prev, [sid]: 'present' }));
+    setMarkedViaMap(prev => ({ ...prev, [sid]: prev[sid] || 'manual' }));
 
     try {
       await api.post('/attendance/bulk', {
         classId: selectedClass,
         date,
-        records: [{ studentId: sid, status: nextStatus, marked_via: 'manual' }]
+        records: [{
+          studentId: sid,
+          full_name: enrollmentRow.full_name,
+          reg_no: enrollmentRow.reg_no,
+          status: 'present',
+          marked_via: markedViaMap[sid] || 'manual'
+        }]
       });
-
-      if (nextStatus === 'present') {
-        toast.success(`${enrollmentRow.full_name} marked Present`);
-      } else {
-        toast.success(`Cleared attendance for ${enrollmentRow.full_name}`);
-      }
-    } catch {
-      toast.error('Failed to update attendance');
+      toast.success(`${enrollmentRow.full_name} marked Present`);
+    } catch (err) {
+      toast.error(err?.message || 'Failed to save attendance');
+      loadData();
     }
   };
 
-  const handleMarkAllPresent = () => {
+  const clearStudentPresent = async (enrollmentRow) => {
+    const sid = enrollmentRow.student_id;
+    setAttendance(prev => {
+      const copy = { ...prev };
+      delete copy[sid];
+      return copy;
+    });
+    setMarkedViaMap(prev => ({ ...prev, [sid]: '' }));
+
+    try {
+      await api.post('/attendance/bulk', {
+        classId: selectedClass,
+        date,
+        records: [{ studentId: sid, status: '', marked_via: 'manual' }]
+      });
+      toast.success(`Cleared attendance for ${enrollmentRow.full_name}`);
+    } catch (err) {
+      toast.error(err?.message || 'Failed to clear attendance');
+      loadData();
+    }
+  };
+
+  const handleMarkAllPresent = async () => {
+    if (!selectedClass || students.length === 0) return;
     const updated = {};
     const viaUpdated = {};
-    students.forEach(s => {
+    const records = students.map(s => {
       updated[s.student_id] = 'present';
-      viaUpdated[s.student_id] = 'manual';
+      viaUpdated[s.student_id] = markedViaMap[s.student_id] || 'manual';
+      return {
+        studentId: s.student_id,
+        full_name: s.full_name,
+        reg_no: s.reg_no,
+        status: 'present',
+        marked_via: viaUpdated[s.student_id]
+      };
     });
     setAttendance(updated);
     setMarkedViaMap(viaUpdated);
-    toast.success('All students marked Present! Click Save Attendance to persist.');
+    try {
+      await api.post('/attendance/bulk', {
+        classId: selectedClass,
+        date,
+        records
+      });
+      toast.success(`Saved all ${students.length} students as Present!`);
+    } catch (err) {
+      toast.error(err?.message || 'Failed to save attendance');
+      loadData();
+    }
   };
 
   const handleSave = async () => {
     const records = students.map(s => ({
       studentId: s.student_id,
+      full_name: s.full_name,
+      reg_no: s.reg_no,
       status: attendance[s.student_id] === 'present' ? 'present' : '',
       marked_via: markedViaMap[s.student_id] || 'manual'
     }));
@@ -181,7 +217,7 @@ export default function TeacherAttendance() {
       });
       toast.success('Attendance records saved successfully!');
     } catch (err) {
-      toast.error('Failed to save attendance');
+      toast.error(err?.message || 'Failed to save attendance');
     }
   };
 
@@ -603,26 +639,29 @@ export default function TeacherAttendance() {
                       </button>
                     )}
 
-                    <button
-                      type="button"
-                      onClick={() => togglePresent(s)}
-                      className={`px-3.5 py-1.5 text-xs rounded-xl font-bold transition flex items-center gap-1.5 ${
-                        isPresent
-                          ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-sm shadow-emerald-600/30 ring-2 ring-emerald-400/40'
-                          : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 border border-slate-200 dark:border-slate-700'
-                      }`}
-                    >
-                      {isPresent ? (
-                        <>
+                    {isPresent ? (
+                      <div className="flex items-center gap-1.5">
+                        <span className="px-3.5 py-1.5 text-xs rounded-xl font-bold bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-sm shadow-emerald-600/30 inline-flex items-center gap-1.5">
                           <Check className="w-3.5 h-3.5" /> Present
-                          <RotateCcw className="w-3 h-3 opacity-75 ml-0.5" title="Click to undo" />
-                        </>
-                      ) : (
-                        <>
-                          <Check className="w-3.5 h-3.5" /> Mark Present
-                        </>
-                      )}
-                    </button>
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => clearStudentPresent(s)}
+                          title="Clear / Undo Present mark"
+                          className="p-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 border border-slate-200 dark:border-slate-700 transition"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => markStudentPresent(s)}
+                        className="px-3.5 py-1.5 text-xs rounded-xl font-bold transition flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 border border-slate-200 dark:border-slate-700"
+                      >
+                        <Check className="w-3.5 h-3.5" /> Mark Present
+                      </button>
+                    )}
                   </div>
                 </div>
               );
