@@ -351,6 +351,9 @@ const api = {
     }
 
     if (url === '/announcements') {
+      if (!['super_admin', 'owner', 'teacher'].includes(currentUser?.role)) {
+        throw new Error('Only administrators or teachers can publish announcements.');
+      }
       await createAnnouncement(payload.title, payload.content, payload.targetRole, currentUser);
       return { data: { success: true, message: 'Announcement created!' } };
     }
@@ -516,6 +519,10 @@ const api = {
     }
 
     if (url.startsWith('/announcements/')) {
+      const currentUser = getCurrentSessionUser();
+      if (!['super_admin', 'owner', 'teacher'].includes(currentUser?.role)) {
+        throw new Error('Only administrators or teachers can delete announcements.');
+      }
       await deleteAnnouncement(url.split('/')[2]);
       return { data: { success: true, message: 'Announcement deleted successfully' } };
     }
