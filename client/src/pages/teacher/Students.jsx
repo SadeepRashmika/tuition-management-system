@@ -301,13 +301,13 @@ export default function TeacherStudents() {
             <div className="space-y-2">
               <label className="label">Select Student *</label>
               <div className="relative">
-                <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-slate-400" />
+                <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
                 <input
                   type="text"
                   value={studentSearch}
                   onChange={(e) => setStudentSearch(e.target.value)}
                   placeholder="Filter by student name, STU reg no, or phone..."
-                  className="input pl-8.5 text-xs py-2"
+                  className="input pl-9 text-xs py-2"
                 />
               </div>
               <select

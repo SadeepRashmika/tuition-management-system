@@ -65,8 +65,20 @@ export default function SAAnnouncements() {
   };
 
   const columns = [
-    { key: 'title', label: 'Title' },
-    { key: 'content', label: 'Message' },
+    {
+      key: 'title',
+      label: 'Title',
+      render: (r) => <span className="font-bold text-slate-900 dark:text-white">{r.title}</span>
+    },
+    {
+      key: 'content',
+      label: 'Message',
+      render: (r) => (
+        <p className="text-slate-600 dark:text-slate-300 whitespace-pre-wrap max-w-md leading-relaxed">
+          {r.content}
+        </p>
+      )
+    },
     {
       key: 'target_role',
       label: 'Audience',
@@ -113,6 +125,7 @@ export default function SAAnnouncements() {
           columns={columns}
           data={announcements}
           loading={loading}
+          searchPlaceholder="Search announcements by title, message, or author..."
           emptyMessage="No announcements published yet."
         />
       </div>

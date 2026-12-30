@@ -302,8 +302,15 @@ export function DataTable({
   const [page, setPage] = useState(1);
   const perPage = 10;
 
-  const filtered = searchable && search.trim()
-    ? data.filter(row => Object.values(row).some(v => String(v || '').toLowerCase().includes(search.toLowerCase())))
+  const normalizedQuery = search.trim().toLowerCase();
+  const filtered = searchable && normalizedQuery
+    ? data.filter(row =>
+        Object.values(row).some(v => {
+          if (v === null || v === undefined) return false;
+          const text = typeof v === 'object' ? JSON.stringify(v) : String(v);
+          return text.toLowerCase().includes(normalizedQuery);
+        })
+      )
     : data;
 
   const totalPages = Math.ceil(filtered.length / perPage) || 1;
@@ -338,18 +345,19 @@ export function DataTable({
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           {searchable ? (
             <div className="relative max-w-sm w-full">
-              <Search className="w-4 h-4 absolute left-3.5 top-3 text-slate-400" />
+              <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
               <input 
                 type="text" 
                 placeholder={searchPlaceholder} 
                 value={search} 
                 onChange={e => { setSearch(e.target.value); setPage(1); }} 
-                className="input pl-9.5 pr-8 text-xs py-2 w-full rounded-xl" 
+                className="input pl-10 pr-8 text-xs py-2 w-full rounded-xl" 
               />
               {search && (
                 <button 
+                  type="button"
                   onClick={() => { setSearch(''); setPage(1); }} 
-                  className="absolute right-2.5 top-2.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
