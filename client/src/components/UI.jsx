@@ -158,7 +158,7 @@ export function Modal({ isOpen, onClose, title, subtitle, icon: Icon, children, 
         <div className="h-1 w-full bg-gradient-to-r from-indigo-500 via-violet-500 to-indigo-500" />
         
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4.5 border-b border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-850/60">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-850/60">
           <div className="flex items-center gap-3">
             {Icon && (
               <div className="w-9 h-9 rounded-xl bg-indigo-100 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
@@ -383,7 +383,7 @@ export function DataTable({
                 {columns.map(col => (
                   <th 
                     key={col.key} 
-                    className={`px-4.5 py-3.5 whitespace-nowrap ${col.className || ''}`}
+                    className={`px-5 py-3.5 whitespace-nowrap ${col.className || ''}`}
                   >
                     {col.label}
                   </th>
@@ -411,7 +411,7 @@ export function DataTable({
                     {columns.map(col => (
                       <td 
                         key={col.key} 
-                        className={`px-4.5 py-3.5 font-medium text-slate-700 dark:text-slate-300 ${col.className || ''}`}
+                        className={`px-5 py-3.5 font-medium text-slate-700 dark:text-slate-300 ${col.className || ''}`}
                       >
                         {col.render ? col.render(row) : (row[col.key] ?? '—')}
                       </td>

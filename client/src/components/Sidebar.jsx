@@ -26,7 +26,7 @@ export default function Sidebar({ links, isOpen, onClose }) {
       <aside className={`fixed top-0 left-0 z-50 h-full w-64 bg-white/95 dark:bg-slate-900/95 backdrop-blur-2xl border-r border-slate-200/90 dark:border-slate-800/90 transform transition-transform duration-300 ease-out lg:translate-x-0 ${isOpen ? 'translate-x-0' : '-translate-x-full'} flex flex-col shadow-2xl lg:shadow-none`}>
         
         {/* Brand Header */}
-        <div className="flex items-center justify-between px-5 py-4.5 border-b border-slate-200/80 dark:border-slate-800/80">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200/80 dark:border-slate-800/80">
           <div className="flex items-center gap-3">
             <div className="relative">
               <div className="w-10 h-10 bg-gradient-to-tr from-indigo-600 via-violet-600 to-indigo-600 rounded-xl flex items-center justify-center shadow-md shadow-indigo-600/30">

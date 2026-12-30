@@ -263,7 +263,7 @@ export default function SAStudents() {
             {/* Top Student Overview Strip */}
             <div className="p-4 rounded-2xl bg-gradient-to-r from-indigo-50/80 via-violet-50/40 to-indigo-50/80 dark:from-slate-800/90 dark:via-slate-850 dark:to-slate-800/90 border border-indigo-100/80 dark:border-slate-700/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div className="flex items-center gap-3.5">
-                <div className="w-13 h-13 rounded-2xl bg-gradient-to-tr from-indigo-600 to-violet-600 text-white font-black text-xl flex items-center justify-center shadow-lg shadow-indigo-600/30">
+                <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-indigo-600 to-violet-600 text-white font-black text-xl flex items-center justify-center shadow-lg shadow-indigo-600/30">
                   {selectedStudent.full_name?.charAt(0)}
                 </div>
                 <div>

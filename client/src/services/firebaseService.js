@@ -1203,6 +1203,7 @@ export const createAnnouncement = async (title, content, targetRole, user) => {
     content,
     target_role: targetRole || 'all',
     author_name: user?.full_name || 'Admin',
+    posted_at: new Date().toISOString(),
     created_at: serverTimestamp()
   });
 
