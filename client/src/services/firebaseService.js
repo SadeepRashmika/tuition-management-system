@@ -21,6 +21,7 @@ import {
 } from 'firebase/auth';
 import { auth, db, storage, getSecondaryAuth } from '../firebase/config';
 import { buildStudentQrCode, parseStudentQrPayload, getLocalDateString } from '../utils/qrHelper';
+import { MAX_FIRESTORE_FILE_BYTES, readFileAsDataUrl } from '../utils/fileHelper';
 
 function sortByCreatedDesc(items) {
   return [...items].sort((a, b) => {
@@ -1074,16 +1075,62 @@ export const getPaymentsByStudent = async (studentId) => {
 // ==========================================
 // 9. LEARNING MATERIALS & FIREBASE STORAGE
 // ==========================================
-export const uploadLectureMaterial = async (classId, title, description, fileOrName, teacherName) => {
-  let fileUrl = '';
-  let fileName = typeof fileOrName === 'string' ? fileOrName : (fileOrName?.name || 'handout.pdf');
+async function processAttachedMaterialFile(classId, file) {
+  if (!file || typeof file === 'string') return {};
 
-  if (fileOrName && typeof fileOrName !== 'string') {
-    const storageName = `${Date.now()}_${fileOrName.name}`;
-    const storageRef = ref(storage, `materials/${classId}/${storageName}`);
-    const uploadRes = await uploadBytes(storageRef, fileOrName);
-    fileUrl = await getDownloadURL(uploadRes.ref);
+  const fileName = file.name || 'handout.pdf';
+  const fileSize = Number(file.size || 0);
+  const fileType = file.type || '';
+
+  // For files <= 700 KB, try Storage briefly; if Storage isn't active on Spark plan, save inline in Firestore
+  // For files > 700 KB, Firebase Storage is required (or use a Google Drive link)
+  try {
+    const storageName = `${Date.now()}_${fileName}`;
+    const storageRef = ref(storage, `materials/${classId || 'general'}/${storageName}`);
+    const uploadPromise = uploadBytes(storageRef, file).then((res) => getDownloadURL(res.ref));
+    const timeoutPromise = new Promise((_, reject) =>
+      setTimeout(() => reject(new Error('Storage upload timed out')), 5000)
+    );
+    const fileUrl = await Promise.race([uploadPromise, timeoutPromise]);
+    return {
+      file_name: fileName,
+      file_url: fileUrl,
+      file_size: fileSize,
+      file_type: fileType
+    };
+  } catch (storageErr) {
+    if (fileSize <= MAX_FIRESTORE_FILE_BYTES) {
+      const dataUrl = await readFileAsDataUrl(file);
+      return {
+        file_name: fileName,
+        file_data: dataUrl,
+        file_size: fileSize,
+        file_type: fileType
+      };
+    }
+    throw new Error(
+      'File is larger than 700 KB and Firebase Storage is not enabled. Compress the PDF under 700 KB or paste a Google Drive / Cloud PDF link.'
+    );
   }
+}
+
+export const uploadLectureMaterial = async (classId, title, description, fileOrPayload, teacherName) => {
+  const isOpts = fileOrPayload && typeof fileOrPayload === 'object' && !(fileOrPayload instanceof File);
+  const attachedFile = isOpts ? fileOrPayload.file : (fileOrPayload instanceof File ? fileOrPayload : null);
+  const customFileUrl = isOpts ? (fileOrPayload.fileUrl || '') : '';
+  const customFileName = isOpts
+    ? (fileOrPayload.fileName || '')
+    : (typeof fileOrPayload === 'string' ? fileOrPayload : '');
+
+  let fileMeta = {};
+  if (attachedFile) {
+    fileMeta = await processAttachedMaterialFile(classId, attachedFile);
+  }
+
+  const finalFileName =
+    fileMeta.file_name ||
+    customFileName ||
+    (customFileUrl ? 'cloud_document.pdf' : 'handout.pdf');
 
   let className = 'Tuition Class';
   if (classId) {
@@ -1096,8 +1143,11 @@ export const uploadLectureMaterial = async (classId, title, description, fileOrN
     class_name: className,
     title: title || 'Lesson Handout',
     description: description || '',
-    file_name: fileName,
-    file_url: fileUrl,
+    file_name: finalFileName,
+    file_url: fileMeta.file_url || customFileUrl || '',
+    ...(fileMeta.file_data ? { file_data: fileMeta.file_data } : {}),
+    ...(fileMeta.file_size ? { file_size: fileMeta.file_size } : {}),
+    ...(fileMeta.file_type ? { file_type: fileMeta.file_type } : {}),
     teacher_name: teacherName || 'Teacher',
     created_at: serverTimestamp()
   });
@@ -1106,7 +1156,9 @@ export const uploadLectureMaterial = async (classId, title, description, fileOrN
     title: '📚 New Learning Material Uploaded',
     message: `${teacherName || 'Teacher'} uploaded "${title}" for ${className}.`,
     link: '/student/materials',
-    target_role: ['student']
+    target_role: ['student'],
+    class_id: String(classId),
+    class_name: className
   });
 
   return docRef.id;
@@ -1126,10 +1178,15 @@ export const updateMaterial = async (materialId, payload) => {
   if (payload.title !== undefined) updates.title = payload.title;
   if (payload.description !== undefined) updates.description = payload.description;
   if (payload.fileName !== undefined) updates.file_name = payload.fileName;
+  if (payload.fileUrl !== undefined) updates.file_url = payload.fileUrl;
   if (payload.classId) {
     updates.class_id = String(payload.classId);
     const cSnap = await getDoc(doc(db, 'classes', String(payload.classId)));
     if (cSnap.exists()) updates.class_name = cSnap.data().class_name || '';
+  }
+  if (payload.file instanceof File) {
+    const fileMeta = await processAttachedMaterialFile(payload.classId || 'general', payload.file);
+    Object.assign(updates, fileMeta);
   }
   await updateDoc(doc(db, 'materials', String(materialId)), updates);
 };

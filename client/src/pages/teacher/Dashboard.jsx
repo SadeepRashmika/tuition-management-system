@@ -191,14 +191,14 @@ export default function TeacherDashboard() {
                   <p className="text-[11px] text-slate-500">Requested Class: <b className="text-slate-700 dark:text-slate-300">{e.class_name}</b></p>
                 </div>
                 <div className="flex items-center gap-2">
-                  <button 
-                    onClick={() => handleApprove(e.id)} 
+                  <button
+                    onClick={() => handleApprove(e.id)}
                     className="btn-success py-1 px-3 text-xs flex items-center gap-1"
                   >
                     <Check className="w-3.5 h-3.5" /> Approve
                   </button>
-                  <button 
-                    onClick={() => handleReject(e.id)} 
+                  <button
+                    onClick={() => handleReject(e.id)}
                     className="btn-danger py-1 px-3 text-xs flex items-center gap-1"
                   >
                     <X className="w-3.5 h-3.5" /> Reject
@@ -224,8 +224,8 @@ export default function TeacherDashboard() {
             <h3 className="font-bold text-slate-900 dark:text-white">My Tuition Classes</h3>
             <p className="text-xs text-slate-500 dark:text-slate-400">Manage your active classes, update schedules, and edit fees</p>
           </div>
-          <button 
-            onClick={handleOpenCreateModal} 
+          <button
+            onClick={handleOpenCreateModal}
             className="btn-primary text-xs flex items-center gap-1.5 shadow-sm hover:shadow"
           >
             <Plus className="w-3.5 h-3.5" /> Create Class
@@ -243,8 +243,8 @@ export default function TeacherDashboard() {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {classes.map(c => (
-              <div 
-                key={c.id} 
+              <div
+                key={c.id}
                 className="group relative p-4 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white/60 dark:bg-slate-850/60 hover:shadow-md transition-all duration-200 hover:border-indigo-300 dark:hover:border-indigo-800"
               >
                 {/* Top Class Number & Actions */}
@@ -252,17 +252,17 @@ export default function TeacherDashboard() {
                   <span className="text-xs font-mono font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 px-2 py-0.5 rounded-md">
                     {c.class_no}
                   </span>
-                  
+
                   {/* Action Buttons: Edit & Delete */}
                   <div className="flex items-center gap-1 opacity-90 group-hover:opacity-100 transition-opacity">
-                    <button 
+                    <button
                       onClick={() => handleOpenEditModal(c)}
                       title="Edit Class Details"
                       className="p-1.5 text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 rounded-lg transition-colors"
                     >
                       <Edit3 className="w-3.5 h-3.5" />
                     </button>
-                    <button 
+                    <button
                       onClick={() => setDeleteClassId(c.id)}
                       title="Delete Class"
                       className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/50 rounded-lg transition-colors"
@@ -306,64 +306,64 @@ export default function TeacherDashboard() {
       </div>
 
       {/* Class Create / Edit Modal */}
-      <Modal 
-        isOpen={showClassModal} 
-        onClose={() => { setShowClassModal(false); setEditingClass(null); }} 
+      <Modal
+        isOpen={showClassModal}
+        onClose={() => { setShowClassModal(false); setEditingClass(null); }}
         title={editingClass ? `Edit Class: ${editingClass.class_no}` : "Create New Tuition Class"}
       >
         <form onSubmit={handleSaveClass} className="space-y-4">
           <div>
             <label className="label">Class Name *</label>
-            <input 
-              type="text" 
-              required 
-              value={classForm.className} 
-              onChange={(e) => setClassForm({...classForm, className: e.target.value})} 
-              className="input" 
-              placeholder="e.g. 2026 Combined Maths Revision" 
+            <input
+              type="text"
+              required
+              value={classForm.className}
+              onChange={(e) => setClassForm({ ...classForm, className: e.target.value })}
+              className="input"
+              placeholder="e.g. 2026 Combined Maths Revision"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="label">Subject *</label>
-              <input 
-                type="text" 
-                required 
-                value={classForm.subject} 
-                onChange={(e) => setClassForm({...classForm, subject: e.target.value})} 
-                className="input" 
-                placeholder="e.g. Combined Maths" 
+              <input
+                type="text"
+                required
+                value={classForm.subject}
+                onChange={(e) => setClassForm({ ...classForm, subject: e.target.value })}
+                className="input"
+                placeholder="e.g. Combined Maths"
               />
             </div>
             <div>
               <label className="label">Grade / Target Year</label>
-              <input 
-                type="text" 
-                value={classForm.grade} 
-                onChange={(e) => setClassForm({...classForm, grade: e.target.value})} 
-                className="input" 
-                placeholder="e.g. 2026 A/L or Grade 11" 
+              <input
+                type="text"
+                value={classForm.grade}
+                onChange={(e) => setClassForm({ ...classForm, grade: e.target.value })}
+                className="input"
+                placeholder="e.g. 2026 A/L or Grade 11"
               />
             </div>
 
             <div>
               <label className="label">Class Fee (Rs.) *</label>
-              <input 
-                type="number" 
-                required 
+              <input
+                type="number"
+                required
                 min="0"
-                value={classForm.fee} 
-                onChange={(e) => setClassForm({...classForm, fee: e.target.value})} 
-                className="input" 
-                placeholder="3500" 
+                value={classForm.fee}
+                onChange={(e) => setClassForm({ ...classForm, fee: e.target.value })}
+                className="input"
+                placeholder="3500"
               />
             </div>
             <div>
               <label className="label">Fee Frequency</label>
-              <select 
-                value={classForm.feeType} 
-                onChange={(e) => setClassForm({...classForm, feeType: e.target.value})} 
+              <select
+                value={classForm.feeType}
+                onChange={(e) => setClassForm({ ...classForm, feeType: e.target.value })}
                 className="input"
               >
                 <option value="monthly">Monthly</option>
@@ -373,52 +373,52 @@ export default function TeacherDashboard() {
 
             <div>
               <label className="label">Schedule Day(s)</label>
-              <input 
-                type="text" 
-                value={classForm.scheduleDays} 
-                onChange={(e) => setClassForm({...classForm, scheduleDays: e.target.value})} 
-                className="input" 
-                placeholder="e.g. Saturday & Sunday" 
+              <input
+                type="text"
+                value={classForm.scheduleDays}
+                onChange={(e) => setClassForm({ ...classForm, scheduleDays: e.target.value })}
+                className="input"
+                placeholder="e.g. Saturday & Sunday"
               />
             </div>
             <div>
               <label className="label">Class Time</label>
-              <input 
-                type="text" 
-                value={classForm.scheduleTime} 
-                onChange={(e) => setClassForm({...classForm, scheduleTime: e.target.value})} 
-                className="input" 
-                placeholder="08:00 AM - 12:30 PM" 
+              <input
+                type="text"
+                value={classForm.scheduleTime}
+                onChange={(e) => setClassForm({ ...classForm, scheduleTime: e.target.value })}
+                className="input"
+                placeholder="08:00 AM - 12:30 PM"
               />
             </div>
           </div>
 
           <div>
             <label className="label">Venue / Hall / Platform</label>
-            <input 
-              type="text" 
-              value={classForm.venue} 
-              onChange={(e) => setClassForm({...classForm, venue: e.target.value})} 
-              className="input" 
-              placeholder="e.g. Hall A / Online Zoom" 
+            <input
+              type="text"
+              value={classForm.venue}
+              onChange={(e) => setClassForm({ ...classForm, venue: e.target.value })}
+              className="input"
+              placeholder="e.g. Hall A / Online Zoom"
             />
           </div>
 
           <div>
             <label className="label">Description / Instructions</label>
-            <textarea 
+            <textarea
               rows="2"
-              value={classForm.description} 
-              onChange={(e) => setClassForm({...classForm, description: e.target.value})} 
-              className="input" 
+              value={classForm.description}
+              onChange={(e) => setClassForm({ ...classForm, description: e.target.value })}
+              className="input"
               placeholder="Optional notes or syllabus details for students..."
             />
           </div>
 
           <div className="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-            <button 
-              type="button" 
-              onClick={() => { setShowClassModal(false); setEditingClass(null); }} 
+            <button
+              type="button"
+              onClick={() => { setShowClassModal(false); setEditingClass(null); }}
               className="btn-secondary"
             >
               Cancel
@@ -431,7 +431,7 @@ export default function TeacherDashboard() {
       </Modal>
 
       {/* Delete Confirmation Dialog */}
-      <ConfirmDialog 
+      <ConfirmDialog
         isOpen={!!deleteClassId}
         onClose={() => setDeleteClassId(null)}
         onConfirm={handleDeleteClass}

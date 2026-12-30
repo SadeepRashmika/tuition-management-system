@@ -319,8 +319,16 @@ const api = {
       const classId = payload.get ? payload.get('classId') : (payload.classId || payload.class_id);
       const title = payload.get ? payload.get('title') : payload.title;
       const description = payload.get ? payload.get('description') : payload.description;
-      const file = payload.file || (payload.get ? payload.get('fileName') : payload.fileName) || 'handout.pdf';
-      await uploadLectureMaterial(classId, title, description, file, currentUser?.full_name || 'Teacher');
+      const file = payload.get ? payload.get('file') : payload.file;
+      const fileName = payload.get ? payload.get('fileName') : payload.fileName;
+      const fileUrl = payload.get ? payload.get('fileUrl') : payload.fileUrl;
+      await uploadLectureMaterial(
+        classId,
+        title,
+        description,
+        { file, fileName, fileUrl },
+        currentUser?.full_name || 'Teacher'
+      );
       return { data: { success: true, message: 'Material uploaded and students notified!' } };
     }
 

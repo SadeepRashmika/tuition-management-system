@@ -119,11 +119,11 @@ export default function HomePage() {
   }, []);
 
   const fetchPublicData = () => {
-    api.get('/classes').then(res => setClasses((res.data.data || []).slice(0, 6))).catch(() => {});
-    api.get('/teachers').then(res => setTeachers(res.data.data || [])).catch(() => {});
-    api.get('/homepage-ads').then(res => setAds(res.data.data || [])).catch(() => {});
+    api.get('/classes').then(res => setClasses((res.data.data || []).slice(0, 6))).catch(() => { });
+    api.get('/teachers').then(res => setTeachers(res.data.data || [])).catch(() => { });
+    api.get('/homepage-ads').then(res => setAds(res.data.data || [])).catch(() => { });
     // Only approved reviews show on homepage!
-    api.get('/reviews').then(res => setReviews(res.data.data || [])).catch(() => {});
+    api.get('/reviews').then(res => setReviews(res.data.data || [])).catch(() => { });
   };
 
   useEffect(() => {
@@ -255,11 +255,10 @@ export default function HomePage() {
                         updateTheme(val);
                         setShowThemeDropdown(false);
                       }}
-                      className={`flex items-center gap-2 w-full px-3 py-1.5 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 ${
-                        theme === val
-                          ? 'text-indigo-600 dark:text-indigo-400 font-bold bg-indigo-50 dark:bg-indigo-950/30'
-                          : 'text-slate-700 dark:text-slate-300'
-                      }`}
+                      className={`flex items-center gap-2 w-full px-3 py-1.5 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 ${theme === val
+                        ? 'text-indigo-600 dark:text-indigo-400 font-bold bg-indigo-50 dark:bg-indigo-950/30'
+                        : 'text-slate-700 dark:text-slate-300'
+                        }`}
                     >
                       <Icon className="w-3.5 h-3.5" /> {label}
                     </button>
@@ -390,11 +389,10 @@ export default function HomePage() {
                         key={tab.id}
                         type="button"
                         onClick={() => setActivePreviewTab(tab.id)}
-                        className={`px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all ${
-                          activePreviewTab === tab.id
-                            ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm'
-                            : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
-                        }`}
+                        className={`px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all ${activePreviewTab === tab.id
+                          ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm'
+                          : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
+                          }`}
                       >
                         {tab.label}
                       </button>
@@ -549,36 +547,36 @@ export default function HomePage() {
                   };
                   const grad = adGradients[ad.bg_color] || adGradients.indigo;
                   return (
-                  <div
-                    key={ad.id}
-                    className={`absolute inset-0 bg-gradient-to-br ${grad} p-8 sm:p-12 flex flex-col justify-center transition-all duration-700 ease-in-out ${idx === currentAd ? 'opacity-100 translate-x-0 z-10' : idx < currentAd ? 'opacity-0 -translate-x-full z-0' : 'opacity-0 translate-x-full z-0'}`}
-                  >
-                    <div className="max-w-2xl relative z-10">
-                      {ad.badge && (
-                        <span className="inline-block px-3.5 py-1 bg-white/20 backdrop-blur-md border border-white/20 text-white text-[11px] font-bold rounded-full mb-3 uppercase tracking-wider shadow-sm">
-                          {ad.badge}
-                        </span>
-                      )}
-                      <h3 className="text-2xl sm:text-4xl font-black text-white leading-tight drop-shadow-sm">
-                        {ad.title}
-                      </h3>
-                      <p className="mt-2.5 text-sm sm:text-base text-white/85 leading-relaxed max-w-xl">
-                        {ad.description}
-                      </p>
-                      {ad.cta_text && (
-                        <Link
-                          to={ad.cta_link || '/register'}
-                          className="inline-flex items-center gap-2 mt-5 px-6 py-2.5 bg-white text-slate-900 font-bold text-sm rounded-xl shadow-lg hover:shadow-xl hover:scale-105 transition-all"
-                        >
-                          {ad.cta_text} <ArrowRight className="w-4 h-4" />
-                        </Link>
-                      )}
-                    </div>
+                    <div
+                      key={ad.id}
+                      className={`absolute inset-0 bg-gradient-to-br ${grad} p-8 sm:p-12 flex flex-col justify-center transition-all duration-700 ease-in-out ${idx === currentAd ? 'opacity-100 translate-x-0 z-10' : idx < currentAd ? 'opacity-0 -translate-x-full z-0' : 'opacity-0 translate-x-full z-0'}`}
+                    >
+                      <div className="max-w-2xl relative z-10">
+                        {ad.badge && (
+                          <span className="inline-block px-3.5 py-1 bg-white/20 backdrop-blur-md border border-white/20 text-white text-[11px] font-bold rounded-full mb-3 uppercase tracking-wider shadow-sm">
+                            {ad.badge}
+                          </span>
+                        )}
+                        <h3 className="text-2xl sm:text-4xl font-black text-white leading-tight drop-shadow-sm">
+                          {ad.title}
+                        </h3>
+                        <p className="mt-2.5 text-sm sm:text-base text-white/85 leading-relaxed max-w-xl">
+                          {ad.description}
+                        </p>
+                        {ad.cta_text && (
+                          <Link
+                            to={ad.cta_link || '/register'}
+                            className="inline-flex items-center gap-2 mt-5 px-6 py-2.5 bg-white text-slate-900 font-bold text-sm rounded-xl shadow-lg hover:shadow-xl hover:scale-105 transition-all"
+                          >
+                            {ad.cta_text} <ArrowRight className="w-4 h-4" />
+                          </Link>
+                        )}
+                      </div>
 
-                    {/* Decorative glowing digital orbs */}
-                    <div className="absolute top-4 right-8 w-44 h-44 bg-white/10 rounded-full blur-2xl animate-pulse-glow pointer-events-none" />
-                    <div className="absolute bottom-2 right-24 w-56 h-56 bg-white/10 rounded-full blur-3xl pointer-events-none" />
-                  </div>
+                      {/* Decorative glowing digital orbs */}
+                      <div className="absolute top-4 right-8 w-44 h-44 bg-white/10 rounded-full blur-2xl animate-pulse-glow pointer-events-none" />
+                      <div className="absolute bottom-2 right-24 w-56 h-56 bg-white/10 rounded-full blur-3xl pointer-events-none" />
+                    </div>
                   );
                 })}
 
@@ -679,408 +677,412 @@ export default function HomePage() {
                 ];
                 const barGrad = topGradients[idx % topGradients.length];
                 return (
-                <FadeIn key={c.id} delay={idx * 80}>
-                  <div className="group relative overflow-hidden rounded-3xl bg-white/95 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200/90 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-600 shadow-sm hover:shadow-2xl hover:shadow-indigo-500/10 hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between h-full">
-                    {/* Top Gradient Accent Strip */}
-                    <div className={`h-2 w-full bg-gradient-to-r ${barGrad}`} />
-                    <div className="p-6 flex-1 flex flex-col justify-between">
-                      <div>
-                        {/* Top badge */}
-                        <div className="flex items-center justify-between mb-3">
-                          <span className="text-xs font-mono font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 px-2.5 py-1 rounded-lg border border-indigo-100 dark:border-indigo-900/50">
-                            {c.class_no}
-                          </span>
-                          <span className="badge-green text-[10px]">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                            Enrolling Live
-                          </span>
+                  <FadeIn key={c.id} delay={idx * 80}>
+                    <div className="group relative overflow-hidden rounded-3xl bg-white/95 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200/90 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-600 shadow-sm hover:shadow-2xl hover:shadow-indigo-500/10 hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between h-full">
+                      {/* Top Gradient Accent Strip */}
+                      <div className={`h-2 w-full bg-gradient-to-r ${barGrad}`} />
+                      <div className="p-6 flex-1 flex flex-col justify-between">
+                        <div>
+                          {/* Top badge */}
+                          <div className="flex items-center justify-between mb-3">
+                            <span className="text-xs font-mono font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 px-2.5 py-1 rounded-lg border border-indigo-100 dark:border-indigo-900/50">
+                              {c.class_no}
+                            </span>
+                            <span className="badge-green text-[10px]">
+                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                              Enrolling Live
+                            </span>
+                          </div>
+
+                          <h3 className="text-base font-black text-slate-900 dark:text-white leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+                            {c.class_name}
+                          </h3>
+
+                          <p className="text-xs text-slate-500 dark:text-slate-400 mt-2 flex items-center gap-1.5 font-medium">
+                            <BookOpen className="w-3.5 h-3.5 text-indigo-500" /> {c.subject || 'Tuition'} • <span className="text-slate-700 dark:text-slate-300 font-semibold">{c.grade || 'All Grades'}</span>
+                          </p>
+
+                          {c.teacher_name && (
+                            <div className="mt-3 inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-slate-100/80 dark:bg-slate-800/80 text-xs text-slate-600 dark:text-slate-300 font-medium">
+                              <span className="w-5 h-5 rounded-full bg-gradient-to-tr from-indigo-500 to-violet-500 text-white text-[10px] font-bold flex items-center justify-center">
+                                {c.teacher_name.charAt(0)}
+                              </span>
+                              {c.teacher_name}
+                            </div>
+                          )}
                         </div>
 
-                        <h3 className="text-base font-black text-slate-900 dark:text-white leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
-                          {c.class_name}
-                        </h3>
-
-                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-2 flex items-center gap-1.5 font-medium">
-                          <BookOpen className="w-3.5 h-3.5 text-indigo-500" /> {c.subject || 'Tuition'} • <span className="text-slate-700 dark:text-slate-300 font-semibold">{c.grade || 'All Grades'}</span>
-                        </p>
-
-                        {c.teacher_name && (
-                          <div className="mt-3 inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-slate-100/80 dark:bg-slate-800/80 text-xs text-slate-600 dark:text-slate-300 font-medium">
-                            <span className="w-5 h-5 rounded-full bg-gradient-to-tr from-indigo-500 to-violet-500 text-white text-[10px] font-bold flex items-center justify-center">
-                              {c.teacher_name.charAt(0)}
-                            </span>
-                            {c.teacher_name}
+                        <div>
+                          <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                            <div>
+                              <span className="text-xl font-black bg-gradient-to-r from-slate-900 to-slate-700 dark:from-white dark:to-slate-300 bg-clip-text text-transparent">
+                                Rs. {Number(c.fee || 0).toLocaleString()}
+                              </span>
+                              <span className="text-[10px] text-slate-400 ml-1 font-semibold">/ {c.fee_type === 'per_class' ? 'Class' : 'Month'}</span>
+                            </div>
+                            <div className="text-right text-[11px] text-slate-500 font-medium">
+                              {c.schedule_days && <span className="flex items-center gap-1 justify-end"><Calendar className="w-3 h-3 text-indigo-500" /> {c.schedule_days}</span>}
+                              {c.schedule_time && <span className="flex items-center gap-1 justify-end mt-0.5"><Clock className="w-3 h-3 text-violet-500" /> {c.schedule_time}</span>}
+                            </div>
                           </div>
-                        )}
-                      </div>
 
-                      <div>
-                        <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
                           <div>
-                            <span className="text-xl font-black bg-gradient-to-r from-slate-900 to-slate-700 dark:from-white dark:to-slate-300 bg-clip-text text-transparent">
-                              Rs. {Number(c.fee || 0).toLocaleString()}
-                            </span>
-                            <span className="text-[10px] text-slate-400 ml-1 font-semibold">{c.fee_type === 'per_class' ? 'per Day' : '/ Month'}</span>
-                          </div>
-                          <div className="text-right text-[11px] text-slate-500 font-medium">
-                            {c.schedule_days && <span className="flex items-center gap-1 justify-end"><Calendar className="w-3 h-3 text-indigo-500" /> {c.schedule_days}</span>}
-                            {c.schedule_time && <span className="flex items-center gap-1 justify-end mt-0.5"><Clock className="w-3 h-3 text-violet-500" /> {c.schedule_time}</span>}
+                            <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                              <div>
+                                <span className="text-xl font-black bg-gradient-to-r from-slate-900 to-slate-700 dark:from-white dark:to-slate-300 bg-clip-text text-transparent">
+                                  Rs. {Number(c.fee || 0).toLocaleString()}
+                                </span>
+                                <span className="text-[10px] text-slate-400 ml-1 font-semibold">{c.fee_type === 'per_class' ? 'per Day' : '/ Month'}</span>
+                              </div>
+                              <div className="text-right text-[11px] text-slate-500 font-medium">
+                                {c.schedule_days && <span className="flex items-center gap-1 justify-end"><Calendar className="w-3 h-3 text-indigo-500" /> {c.schedule_days}</span>}
+                                {c.schedule_time && <span className="flex items-center gap-1 justify-end mt-0.5"><Clock className="w-3 h-3 text-violet-500" /> {c.schedule_time}</span>}
+                              </div>
+                            </div>
                           </div>
                         </div>
+                      </FadeIn>
+                      );
+              })}
+                    </div>
+                  </div>
+        </section>
+      )}
 
-                        <Link
-                          to="/register"
-                          className="mt-4 w-full btn-primary text-xs py-2.5"
-                        >
-                          Enroll Now <ArrowRight className="w-3.5 h-3.5" />
+            {/* ───── STATS COUNTER SECTION ───── */}
+            <section id="stats" className="py-20 bg-gradient-to-br from-indigo-600 via-violet-600 to-purple-700 relative overflow-hidden">
+              <div className="absolute inset-0 opacity-10">
+                <div className="absolute top-0 left-1/4 w-96 h-96 bg-white rounded-full blur-3xl" />
+                <div className="absolute bottom-0 right-1/4 w-72 h-72 bg-white rounded-full blur-3xl" />
+              </div>
+
+              <div className="relative max-w-5xl mx-auto px-4 sm:px-6 text-center">
+                <FadeIn>
+                  <h2 className="text-3xl sm:text-4xl font-black text-white tracking-tight mb-3">
+                    Trusted by Hundreds of Students & Teachers
+                  </h2>
+                  <p className="text-sm text-white/70 max-w-lg mx-auto mb-12">
+                    Join our growing community of learners achieving their dreams through quality tuition education.
+                  </p>
+                </FadeIn>
+
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
+                  {[
+                    { label: 'Active Students', value: studentsCount, suffix: '+', ref: studentsRef, icon: Users },
+                    { label: 'Tuition Classes', value: classesCount, suffix: '+', ref: classesRef, icon: BookOpen },
+                    { label: 'Expert Teachers', value: teachersCount, suffix: '+', ref: teachersRef, icon: Award },
+                    { label: 'Pass Rate', value: passRate, suffix: '%', ref: passRateRef, icon: Star }
+                  ].map((s, idx) => (
+                    <FadeIn key={idx} delay={idx * 100}>
+                      <div ref={s.ref} className="p-6 bg-white/10 backdrop-blur-sm border border-white/20 rounded-2xl hover:bg-white/15 transition-colors">
+                        <s.icon className="w-7 h-7 text-white/80 mx-auto mb-3" />
+                        <div className="text-3xl sm:text-4xl font-black text-white">
+                          {s.value.toLocaleString()}{s.suffix}
+                        </div>
+                        <div className="text-xs text-white/70 font-medium mt-1">{s.label}</div>
+                      </div>
+                    </FadeIn>
+                  ))}
+                </div>
+              </div>
+            </section>
+
+            {/* ───── TESTIMONIALS / STUDENT REVIEWS ───── */}
+            <section className="py-24 bg-gradient-to-b from-white via-indigo-50/40 to-slate-50/80 dark:from-slate-900/60 dark:via-slate-950 dark:to-slate-950 relative overflow-hidden">
+              {/* Soft atmospheric ambient mesh orbs in light mode */}
+              <div className="absolute top-1/2 left-10 -translate-y-1/2 w-96 h-96 bg-indigo-400/15 dark:bg-indigo-600/10 rounded-full blur-3xl pointer-events-none" />
+              <div className="absolute top-1/2 right-10 -translate-y-1/2 w-96 h-96 bg-violet-400/15 dark:bg-violet-600/10 rounded-full blur-3xl pointer-events-none" />
+
+              <div className="max-w-6xl mx-auto px-4 sm:px-6 relative z-10">
+                <FadeIn>
+                  <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-14 gap-4">
+                    <div>
+                      <span className="text-xs font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-950/60 px-3.5 py-1 rounded-full border border-emerald-300/80 dark:border-emerald-800/60 shadow-sm">
+                        Student Reviews
+                      </span>
+                      <h2 className="mt-4 text-3xl sm:text-4xl font-black text-slate-950 dark:text-white tracking-tight">
+                        What Our Students Say
+                      </h2>
+                      <p className="mt-2 text-xs sm:text-sm text-slate-600 dark:text-slate-400 font-medium">
+                        Real feedback and exam success stories from our tuition students
+                      </p>
+                    </div>
+
+                    {/* Write a Review Button */}
+                    <button
+                      onClick={handleOpenReviewModal}
+                      className="btn-primary text-xs py-2.5 px-5 inline-flex items-center gap-2 self-start sm:self-auto shadow-lg shadow-indigo-600/25 hover:scale-105 transition-all"
+                    >
+                      <Plus className="w-4 h-4" /> Write a Review
+                    </button>
+                  </div>
+                </FadeIn>
+
+                {reviews.length === 0 ? (
+                  <div className="text-center py-14 card border-dashed">
+                    <MessageSquare className="w-12 h-12 text-slate-300 dark:text-slate-700 mx-auto mb-2.5 opacity-60" />
+                    <p className="text-sm font-bold text-slate-700 dark:text-slate-300">No published reviews yet.</p>
+                    <p className="text-xs text-slate-500 mt-1">Be the first student to share your feedback about our tuition classes!</p>
+                    <button onClick={handleOpenReviewModal} className="btn-primary mt-4 text-xs">
+                      <Plus className="w-3.5 h-3.5" /> Submit First Review
+                    </button>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    {reviews.map((t, idx) => (
+                      <FadeIn key={t.id || idx} delay={idx * 100}>
+                        <div className="card card-hover relative overflow-hidden p-7 bg-white dark:bg-slate-900/95 backdrop-blur-xl rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-[0_12px_40px_-15px_rgba(79,70,229,0.1)] hover:shadow-2xl hover:shadow-indigo-500/15 hover:border-indigo-400 dark:hover:border-indigo-600 flex flex-col justify-between h-full group hover:-translate-y-1.5 transition-all duration-300">
+                          {/* Top corner gradient aura */}
+                          <div className="absolute -top-12 -right-12 w-32 h-32 bg-gradient-to-br from-indigo-500/15 via-violet-500/10 to-transparent rounded-full blur-2xl group-hover:scale-150 transition-transform duration-500 pointer-events-none" />
+
+                          <div>
+                            {/* Header: Stars & Verified Badge */}
+                            <div className="flex items-center justify-between mb-4">
+                              <div className="flex items-center gap-1 bg-amber-50 dark:bg-amber-950/30 px-2.5 py-1 rounded-xl border border-amber-200/60 dark:border-amber-800/40">
+                                {[...Array(5)].map((_, i) => (
+                                  <Star
+                                    key={i}
+                                    className={`w-4 h-4 transition-transform group-hover:scale-110 ${i < t.stars
+                                      ? 'text-amber-400 fill-amber-400 drop-shadow-sm'
+                                      : 'text-slate-200 dark:text-slate-800'
+                                      }`}
+                                  />
+                                ))}
+                              </div>
+                              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-800 dark:text-emerald-300 bg-emerald-100/90 dark:bg-emerald-950/60 px-3 py-1 rounded-full border border-emerald-300/80 dark:border-emerald-800/60 shadow-sm">
+                                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> Verified Student
+                              </span>
+                            </div>
+
+                            {/* Review Text */}
+                            <div className="relative my-2">
+                              <span className="text-2xl font-serif text-indigo-400 dark:text-indigo-500 mr-1 select-none">“</span>
+                              <p className="inline text-sm text-slate-800 dark:text-slate-200 leading-relaxed font-semibold italic">
+                                {t.text}
+                              </p>
+                              <span className="text-2xl font-serif text-indigo-400 dark:text-indigo-500 ml-1 select-none">”</span>
+                            </div>
+                          </div>
+
+                          {/* Author details */}
+                          <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800/80 flex items-center gap-3.5">
+                            <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-indigo-600 via-violet-600 to-indigo-600 flex items-center justify-center text-white font-black text-sm shadow-md shadow-indigo-600/30 ring-2 ring-white dark:ring-slate-800 flex-shrink-0">
+                              {(t.name || 'S').split(' ').map(n => n[0]).join('').slice(0, 2)}
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <p className="text-sm font-black text-slate-950 dark:text-white truncate">{t.name}</p>
+                              <p className="text-xs font-bold text-indigo-600 dark:text-indigo-400 truncate">{t.grade || 'Tuition Student'}</p>
+                            </div>
+                          </div>
+                        </div>
+                      </FadeIn>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </section>
+
+            {/* ───── CTA SECTION ───── */}
+            <section className="py-24 relative overflow-hidden">
+              <div className="max-w-5xl mx-auto px-4 sm:px-6">
+                <FadeIn>
+                  <div className="relative p-10 sm:p-14 bg-gradient-to-br from-indigo-950 via-slate-900 to-indigo-950 dark:from-slate-900 dark:to-slate-950 rounded-3xl shadow-2xl text-center overflow-hidden border border-indigo-800/40">
+                    <div className="absolute top-0 right-0 w-80 h-80 bg-indigo-500/20 rounded-full blur-3xl pointer-events-none" />
+                    <div className="absolute bottom-0 left-0 w-80 h-80 bg-violet-500/20 rounded-full blur-3xl pointer-events-none" />
+
+                    <div className="relative">
+                      <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold bg-white/10 text-indigo-200 border border-white/15 mb-4 backdrop-blur-sm">
+                        <Sparkles className="w-3.5 h-3.5 text-amber-400" /> Start Elevating Your Scores
+                      </span>
+                      <h2 className="text-3xl sm:text-5xl font-black text-white tracking-tight leading-tight">
+                        Ready to Start Your Learning Journey?
+                      </h2>
+                      <p className="mt-4 text-sm sm:text-base text-slate-300 max-w-xl mx-auto leading-relaxed">
+                        Join thousands of Sri Lankan students who are excelling in their A/L & O/L exams with expert faculty and instant digital study materials.
+                      </p>
+                      <div className="mt-8 flex items-center justify-center gap-3.5 flex-wrap">
+                        <Link to="/register" className="btn-primary py-3.5 px-8 text-sm shadow-xl shadow-indigo-500/40 hover:shadow-indigo-500/60 font-bold">
+                          <Sparkles className="w-4 h-4" /> Register Free Today
+                        </Link>
+                        <Link to="/login" className="btn-secondary py-3.5 px-8 text-sm bg-white/10 hover:bg-white/20 text-white border-white/20 backdrop-blur-sm">
+                          Already Enrolled? Sign In <ArrowRight className="w-3.5 h-3.5" />
                         </Link>
                       </div>
                     </div>
                   </div>
                 </FadeIn>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* ───── STATS COUNTER SECTION ───── */}
-      <section id="stats" className="py-20 bg-gradient-to-br from-indigo-600 via-violet-600 to-purple-700 relative overflow-hidden">
-        <div className="absolute inset-0 opacity-10">
-          <div className="absolute top-0 left-1/4 w-96 h-96 bg-white rounded-full blur-3xl" />
-          <div className="absolute bottom-0 right-1/4 w-72 h-72 bg-white rounded-full blur-3xl" />
-        </div>
-
-        <div className="relative max-w-5xl mx-auto px-4 sm:px-6 text-center">
-          <FadeIn>
-            <h2 className="text-3xl sm:text-4xl font-black text-white tracking-tight mb-3">
-              Trusted by Hundreds of Students & Teachers
-            </h2>
-            <p className="text-sm text-white/70 max-w-lg mx-auto mb-12">
-              Join our growing community of learners achieving their dreams through quality tuition education.
-            </p>
-          </FadeIn>
-
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
-            {[
-              { label: 'Active Students', value: studentsCount, suffix: '+', ref: studentsRef, icon: Users },
-              { label: 'Tuition Classes', value: classesCount, suffix: '+', ref: classesRef, icon: BookOpen },
-              { label: 'Expert Teachers', value: teachersCount, suffix: '+', ref: teachersRef, icon: Award },
-              { label: 'Pass Rate', value: passRate, suffix: '%', ref: passRateRef, icon: Star }
-            ].map((s, idx) => (
-              <FadeIn key={idx} delay={idx * 100}>
-                <div ref={s.ref} className="p-6 bg-white/10 backdrop-blur-sm border border-white/20 rounded-2xl hover:bg-white/15 transition-colors">
-                  <s.icon className="w-7 h-7 text-white/80 mx-auto mb-3" />
-                  <div className="text-3xl sm:text-4xl font-black text-white">
-                    {s.value.toLocaleString()}{s.suffix}
-                  </div>
-                  <div className="text-xs text-white/70 font-medium mt-1">{s.label}</div>
-                </div>
-              </FadeIn>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ───── TESTIMONIALS / STUDENT REVIEWS ───── */}
-      <section className="py-24 bg-gradient-to-b from-white via-indigo-50/40 to-slate-50/80 dark:from-slate-900/60 dark:via-slate-950 dark:to-slate-950 relative overflow-hidden">
-        {/* Soft atmospheric ambient mesh orbs in light mode */}
-        <div className="absolute top-1/2 left-10 -translate-y-1/2 w-96 h-96 bg-indigo-400/15 dark:bg-indigo-600/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute top-1/2 right-10 -translate-y-1/2 w-96 h-96 bg-violet-400/15 dark:bg-violet-600/10 rounded-full blur-3xl pointer-events-none" />
-
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 relative z-10">
-          <FadeIn>
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-14 gap-4">
-              <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-950/60 px-3.5 py-1 rounded-full border border-emerald-300/80 dark:border-emerald-800/60 shadow-sm">
-                  Student Reviews
-                </span>
-                <h2 className="mt-4 text-3xl sm:text-4xl font-black text-slate-950 dark:text-white tracking-tight">
-                  What Our Students Say
-                </h2>
-                <p className="mt-2 text-xs sm:text-sm text-slate-600 dark:text-slate-400 font-medium">
-                  Real feedback and exam success stories from our tuition students
-                </p>
               </div>
+            </section>
 
-              {/* Write a Review Button */}
-              <button
-                onClick={handleOpenReviewModal}
-                className="btn-primary text-xs py-2.5 px-5 inline-flex items-center gap-2 self-start sm:self-auto shadow-lg shadow-indigo-600/25 hover:scale-105 transition-all"
-              >
-                <Plus className="w-4 h-4" /> Write a Review
-              </button>
-            </div>
-          </FadeIn>
+            {/* ───── FOOTER ───── */}
+            <footer id="contact" className="bg-slate-900 dark:bg-slate-950 border-t border-slate-800 py-14">
+              <div className="max-w-7xl mx-auto px-4 sm:px-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
+                  {/* Brand */}
+                  <div>
+                    <div className="flex items-center gap-2.5 mb-4">
+                      <div className="w-9 h-9 bg-gradient-to-tr from-indigo-600 to-violet-600 rounded-xl flex items-center justify-center">
+                        <GraduationCap className="w-5 h-5 text-white" />
+                      </div>
+                      <span className="text-lg font-extrabold text-white">TuitionPro</span>
+                    </div>
+                    <p className="text-xs text-slate-400 leading-relaxed">
+                      Sri Lanka's premier online tuition management platform. Connecting students with the best teachers for A/L & O/L success.
+                    </p>
+                  </div>
 
-          {reviews.length === 0 ? (
-            <div className="text-center py-14 card border-dashed">
-              <MessageSquare className="w-12 h-12 text-slate-300 dark:text-slate-700 mx-auto mb-2.5 opacity-60" />
-              <p className="text-sm font-bold text-slate-700 dark:text-slate-300">No published reviews yet.</p>
-              <p className="text-xs text-slate-500 mt-1">Be the first student to share your feedback about our tuition classes!</p>
-              <button onClick={handleOpenReviewModal} className="btn-primary mt-4 text-xs">
-                <Plus className="w-3.5 h-3.5" /> Submit First Review
-              </button>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {reviews.map((t, idx) => (
-                <FadeIn key={t.id || idx} delay={idx * 100}>
-                  <div className="card card-hover relative overflow-hidden p-7 bg-white dark:bg-slate-900/95 backdrop-blur-xl rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-[0_12px_40px_-15px_rgba(79,70,229,0.1)] hover:shadow-2xl hover:shadow-indigo-500/15 hover:border-indigo-400 dark:hover:border-indigo-600 flex flex-col justify-between h-full group hover:-translate-y-1.5 transition-all duration-300">
-                    {/* Top corner gradient aura */}
-                    <div className="absolute -top-12 -right-12 w-32 h-32 bg-gradient-to-br from-indigo-500/15 via-violet-500/10 to-transparent rounded-full blur-2xl group-hover:scale-150 transition-transform duration-500 pointer-events-none" />
+                  {/* Quick Links */}
+                  <div>
+                    <h4 className="text-sm font-bold text-white mb-3">Quick Links</h4>
+                    <ul className="space-y-2 text-xs text-slate-400">
+                      <li><a href="#features" className="hover:text-white transition">Features</a></li>
+                      <li><a href="#classes" className="hover:text-white transition">Browse Classes</a></li>
+                      <li><Link to="/register" className="hover:text-white transition">Student Registration</Link></li>
+                      <li><Link to="/login" className="hover:text-white transition">Portal Login</Link></li>
+                    </ul>
+                  </div>
 
-                    <div>
-                      {/* Header: Stars & Verified Badge */}
-                      <div className="flex items-center justify-between mb-4">
-                        <div className="flex items-center gap-1 bg-amber-50 dark:bg-amber-950/30 px-2.5 py-1 rounded-xl border border-amber-200/60 dark:border-amber-800/40">
-                          {[...Array(5)].map((_, i) => (
-                            <Star
-                              key={i}
-                              className={`w-4 h-4 transition-transform group-hover:scale-110 ${
-                                i < t.stars
-                                  ? 'text-amber-400 fill-amber-400 drop-shadow-sm'
-                                  : 'text-slate-200 dark:text-slate-800'
+                  {/* Contact Info */}
+                  <div>
+                    <h4 className="text-sm font-bold text-white mb-3">Contact Us</h4>
+                    <ul className="space-y-2.5 text-xs text-slate-400">
+                      <li className="flex items-center gap-2"><Phone className="w-3.5 h-3.5 text-indigo-400" /> 071 123 4567</li>
+                      <li className="flex items-center gap-2"><Mail className="w-3.5 h-3.5 text-indigo-400" /> info@tuitionpro.lk</li>
+                      <li className="flex items-center gap-2"><MapPin className="w-3.5 h-3.5 text-indigo-400" /> Colombo, Sri Lanka</li>
+                    </ul>
+                  </div>
+
+                  {/* Social */}
+                  <div>
+                    <h4 className="text-sm font-bold text-white mb-3">Follow Us</h4>
+                    <div className="flex items-center gap-3">
+                      {[Facebook, Youtube, MessageCircle].map((Icon, i) => (
+                        <a key={i} href="#" className="w-9 h-9 bg-slate-800 hover:bg-indigo-600 rounded-xl flex items-center justify-center text-slate-400 hover:text-white transition-all">
+                          <Icon className="w-4 h-4" />
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-10 pt-6 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-500">
+                  <span>© {new Date().getFullYear()} TuitionPro LMS. All rights reserved.</span>
+                  <span>Built with ❤️ for Sri Lankan Education</span>
+                </div>
+              </div>
+            </footer>
+
+            {/* ───── WRITE A REVIEW MODAL ───── */}
+            <Modal
+              isOpen={showReviewModal}
+              onClose={() => setShowReviewModal(false)}
+              title="Share Your Class Experience"
+            >
+              <form onSubmit={handleReviewSubmit} className="space-y-4">
+                {/* Star Rating Picker */}
+                <div>
+                  <label className="label">Your Rating *</label>
+                  <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-1.5 p-2 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700">
+                      {[1, 2, 3, 4, 5].map((star) => (
+                        <button
+                          type="button"
+                          key={star}
+                          onClick={() => setReviewForm({ ...reviewForm, stars: star })}
+                          className="p-1 hover:scale-125 transition-transform"
+                          title={`${star} Star${star > 1 ? 's' : ''}`}
+                        >
+                          <Star
+                            className={`w-6 h-6 ${star <= reviewForm.stars
+                              ? 'text-amber-400 fill-amber-400'
+                              : 'text-slate-300 dark:text-slate-600'
                               }`}
-                            />
-                          ))}
-                        </div>
-                        <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-800 dark:text-emerald-300 bg-emerald-100/90 dark:bg-emerald-950/60 px-3 py-1 rounded-full border border-emerald-300/80 dark:border-emerald-800/60 shadow-sm">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> Verified Student
-                        </span>
-                      </div>
-
-                      {/* Review Text */}
-                      <div className="relative my-2">
-                        <span className="text-2xl font-serif text-indigo-400 dark:text-indigo-500 mr-1 select-none">“</span>
-                        <p className="inline text-sm text-slate-800 dark:text-slate-200 leading-relaxed font-semibold italic">
-                          {t.text}
-                        </p>
-                        <span className="text-2xl font-serif text-indigo-400 dark:text-indigo-500 ml-1 select-none">”</span>
-                      </div>
+                          />
+                        </button>
+                      ))}
                     </div>
-
-                    {/* Author details */}
-                    <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800/80 flex items-center gap-3.5">
-                      <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-indigo-600 via-violet-600 to-indigo-600 flex items-center justify-center text-white font-black text-sm shadow-md shadow-indigo-600/30 ring-2 ring-white dark:ring-slate-800 flex-shrink-0">
-                        {(t.name || 'S').split(' ').map(n => n[0]).join('').slice(0, 2)}
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-black text-slate-950 dark:text-white truncate">{t.name}</p>
-                        <p className="text-xs font-bold text-indigo-600 dark:text-indigo-400 truncate">{t.grade || 'Tuition Student'}</p>
-                      </div>
-                    </div>
+                    <span className="text-xs font-bold text-amber-600 dark:text-amber-400">
+                      {reviewForm.stars === 5 && '⭐⭐⭐⭐⭐ Excellent!'}
+                      {reviewForm.stars === 4 && '⭐⭐⭐⭐ Very Good!'}
+                      {reviewForm.stars === 3 && '⭐⭐⭐ Good'}
+                      {reviewForm.stars === 2 && '⭐⭐ Fair'}
+                      {reviewForm.stars === 1 && '⭐ Poor'}
+                    </span>
                   </div>
-                </FadeIn>
-              ))}
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* ───── CTA SECTION ───── */}
-      <section className="py-24 relative overflow-hidden">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6">
-          <FadeIn>
-            <div className="relative p-10 sm:p-14 bg-gradient-to-br from-indigo-950 via-slate-900 to-indigo-950 dark:from-slate-900 dark:to-slate-950 rounded-3xl shadow-2xl text-center overflow-hidden border border-indigo-800/40">
-              <div className="absolute top-0 right-0 w-80 h-80 bg-indigo-500/20 rounded-full blur-3xl pointer-events-none" />
-              <div className="absolute bottom-0 left-0 w-80 h-80 bg-violet-500/20 rounded-full blur-3xl pointer-events-none" />
-
-              <div className="relative">
-                <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold bg-white/10 text-indigo-200 border border-white/15 mb-4 backdrop-blur-sm">
-                  <Sparkles className="w-3.5 h-3.5 text-amber-400" /> Start Elevating Your Scores
-                </span>
-                <h2 className="text-3xl sm:text-5xl font-black text-white tracking-tight leading-tight">
-                  Ready to Start Your Learning Journey?
-                </h2>
-                <p className="mt-4 text-sm sm:text-base text-slate-300 max-w-xl mx-auto leading-relaxed">
-                  Join thousands of Sri Lankan students who are excelling in their A/L & O/L exams with expert faculty and instant digital study materials.
-                </p>
-                <div className="mt-8 flex items-center justify-center gap-3.5 flex-wrap">
-                  <Link to="/register" className="btn-primary py-3.5 px-8 text-sm shadow-xl shadow-indigo-500/40 hover:shadow-indigo-500/60 font-bold">
-                    <Sparkles className="w-4 h-4" /> Register Free Today
-                  </Link>
-                  <Link to="/login" className="btn-secondary py-3.5 px-8 text-sm bg-white/10 hover:bg-white/20 text-white border-white/20 backdrop-blur-sm">
-                    Already Enrolled? Sign In <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
                 </div>
-              </div>
-            </div>
-          </FadeIn>
-        </div>
-      </section>
 
-      {/* ───── FOOTER ───── */}
-      <footer id="contact" className="bg-slate-900 dark:bg-slate-950 border-t border-slate-800 py-14">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
-            {/* Brand */}
-            <div>
-              <div className="flex items-center gap-2.5 mb-4">
-                <div className="w-9 h-9 bg-gradient-to-tr from-indigo-600 to-violet-600 rounded-xl flex items-center justify-center">
-                  <GraduationCap className="w-5 h-5 text-white" />
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="label">Your Name *</label>
+                    <input
+                      type="text"
+                      required
+                      value={reviewForm.name}
+                      onChange={(e) => setReviewForm({ ...reviewForm, name: e.target.value })}
+                      className="input"
+                      placeholder="e.g. Kasun Fernando"
+                    />
+                  </div>
+                  <div>
+                    <label className="label">Grade / Batch *</label>
+                    <input
+                      type="text"
+                      required
+                      value={reviewForm.grade}
+                      onChange={(e) => setReviewForm({ ...reviewForm, grade: e.target.value })}
+                      className="input"
+                      placeholder="e.g. 2026 A/L or Grade 11"
+                    />
+                  </div>
                 </div>
-                <span className="text-lg font-extrabold text-white">TuitionPro</span>
-              </div>
-              <p className="text-xs text-slate-400 leading-relaxed">
-                Sri Lanka's premier online tuition management platform. Connecting students with the best teachers for A/L & O/L success.
-              </p>
-            </div>
 
-            {/* Quick Links */}
-            <div>
-              <h4 className="text-sm font-bold text-white mb-3">Quick Links</h4>
-              <ul className="space-y-2 text-xs text-slate-400">
-                <li><a href="#features" className="hover:text-white transition">Features</a></li>
-                <li><a href="#classes" className="hover:text-white transition">Browse Classes</a></li>
-                <li><Link to="/register" className="hover:text-white transition">Student Registration</Link></li>
-                <li><Link to="/login" className="hover:text-white transition">Portal Login</Link></li>
-              </ul>
-            </div>
+                <div>
+                  <label className="label">Your Review / Feedback *</label>
+                  <textarea
+                    required
+                    rows="4"
+                    value={reviewForm.text}
+                    onChange={(e) => setReviewForm({ ...reviewForm, text: e.target.value })}
+                    className="input leading-relaxed"
+                    placeholder="Tell other students about your experience with our classes, teachers, and study materials..."
+                  />
+                </div>
 
-            {/* Contact Info */}
-            <div>
-              <h4 className="text-sm font-bold text-white mb-3">Contact Us</h4>
-              <ul className="space-y-2.5 text-xs text-slate-400">
-                <li className="flex items-center gap-2"><Phone className="w-3.5 h-3.5 text-indigo-400" /> 071 123 4567</li>
-                <li className="flex items-center gap-2"><Mail className="w-3.5 h-3.5 text-indigo-400" /> info@tuitionpro.lk</li>
-                <li className="flex items-center gap-2"><MapPin className="w-3.5 h-3.5 text-indigo-400" /> Colombo, Sri Lanka</li>
-              </ul>
-            </div>
+                {/* Owner Moderation Notice */}
+                <div className="p-3 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 rounded-xl text-xs text-amber-800 dark:text-amber-300 flex items-start gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600" />
+                  <span>
+                    <b>Note:</b> Your review will be submitted to the institute owner for verification. Once accepted, it will be proudly displayed on the public homepage.
+                  </span>
+                </div>
 
-            {/* Social */}
-            <div>
-              <h4 className="text-sm font-bold text-white mb-3">Follow Us</h4>
-              <div className="flex items-center gap-3">
-                {[Facebook, Youtube, MessageCircle].map((Icon, i) => (
-                  <a key={i} href="#" className="w-9 h-9 bg-slate-800 hover:bg-indigo-600 rounded-xl flex items-center justify-center text-slate-400 hover:text-white transition-all">
-                    <Icon className="w-4 h-4" />
-                  </a>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <div className="mt-10 pt-6 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-500">
-            <span>© {new Date().getFullYear()} TuitionPro LMS. All rights reserved.</span>
-            <span>Built with ❤️ for Sri Lankan Education</span>
-          </div>
-        </div>
-      </footer>
-
-      {/* ───── WRITE A REVIEW MODAL ───── */}
-      <Modal
-        isOpen={showReviewModal}
-        onClose={() => setShowReviewModal(false)}
-        title="Share Your Class Experience"
-      >
-        <form onSubmit={handleReviewSubmit} className="space-y-4">
-          {/* Star Rating Picker */}
-          <div>
-            <label className="label">Your Rating *</label>
-            <div className="flex items-center gap-2">
-              <div className="flex items-center gap-1.5 p-2 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700">
-                {[1, 2, 3, 4, 5].map((star) => (
+                <div className="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
                   <button
                     type="button"
-                    key={star}
-                    onClick={() => setReviewForm({ ...reviewForm, stars: star })}
-                    className="p-1 hover:scale-125 transition-transform"
-                    title={`${star} Star${star > 1 ? 's' : ''}`}
+                    onClick={() => setShowReviewModal(false)}
+                    className="btn-secondary"
                   >
-                    <Star
-                      className={`w-6 h-6 ${
-                        star <= reviewForm.stars
-                          ? 'text-amber-400 fill-amber-400'
-                          : 'text-slate-300 dark:text-slate-600'
-                      }`}
-                    />
+                    Cancel
                   </button>
-                ))}
-              </div>
-              <span className="text-xs font-bold text-amber-600 dark:text-amber-400">
-                {reviewForm.stars === 5 && '⭐⭐⭐⭐⭐ Excellent!'}
-                {reviewForm.stars === 4 && '⭐⭐⭐⭐ Very Good!'}
-                {reviewForm.stars === 3 && '⭐⭐⭐ Good'}
-                {reviewForm.stars === 2 && '⭐⭐ Fair'}
-                {reviewForm.stars === 1 && '⭐ Poor'}
-              </span>
-            </div>
+                  <button
+                    type="submit"
+                    disabled={submittingReview}
+                    className="btn-primary"
+                  >
+                    {submittingReview ? (
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                        Submitting...
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1.5">
+                        <Send className="w-3.5 h-3.5" /> Submit Review
+                      </span>
+                    )}
+                  </button>
+                </div>
+              </form>
+            </Modal>
           </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="label">Your Name *</label>
-              <input
-                type="text"
-                required
-                value={reviewForm.name}
-                onChange={(e) => setReviewForm({ ...reviewForm, name: e.target.value })}
-                className="input"
-                placeholder="e.g. Kasun Fernando"
-              />
-            </div>
-            <div>
-              <label className="label">Grade / Batch *</label>
-              <input
-                type="text"
-                required
-                value={reviewForm.grade}
-                onChange={(e) => setReviewForm({ ...reviewForm, grade: e.target.value })}
-                className="input"
-                placeholder="e.g. 2026 A/L or Grade 11"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="label">Your Review / Feedback *</label>
-            <textarea
-              required
-              rows="4"
-              value={reviewForm.text}
-              onChange={(e) => setReviewForm({ ...reviewForm, text: e.target.value })}
-              className="input leading-relaxed"
-              placeholder="Tell other students about your experience with our classes, teachers, and study materials..."
-            />
-          </div>
-
-          {/* Owner Moderation Notice */}
-          <div className="p-3 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 rounded-xl text-xs text-amber-800 dark:text-amber-300 flex items-start gap-2">
-            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600" />
-            <span>
-              <b>Note:</b> Your review will be submitted to the institute owner for verification. Once accepted, it will be proudly displayed on the public homepage.
-            </span>
-          </div>
-
-          <div className="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-            <button
-              type="button"
-              onClick={() => setShowReviewModal(false)}
-              className="btn-secondary"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={submittingReview}
-              className="btn-primary"
-            >
-              {submittingReview ? (
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  Submitting...
-                </span>
-              ) : (
-                <span className="inline-flex items-center gap-1.5">
-                  <Send className="w-3.5 h-3.5" /> Submit Review
-                </span>
-              )}
-            </button>
-          </div>
-        </form>
-      </Modal>
-    </div>
-  );
+          );
 }
